@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NHMP Motor Transport Fleet - Midnight Gold Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-16 selection:bg-amber-400 selection:text-slate-950">
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed top-5 right-5 z-[100] transform translate-y-[-200%] transition-transform duration-300 bg-slate-900 border border-amber-500/80 text-amber-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-amber-400"></i>
+        <span id="toast-msg" class="text-xs font-semibold">Success</span>
+    </div>
+
+    <!-- LOGIN & DEVICE AUTHORIZATION OVERLAY -->
+    <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-md w-full bg-slate-900/95 border border-amber-500/50 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-amber-500/10 space-y-6 backdrop-blur-xl my-auto">
+            <!-- NHMP Header Emblem -->
+            <div class="flex flex-col items-center text-center space-y-3">
+                <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950 flex items-center justify-center shadow-2xl shadow-amber-500/30 border-2 border-amber-400 p-1">
+                    <svg viewBox="0 0 240 240" class="w-full h-full object-contain filter drop-shadow-lg" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="120,6 145,52 198,30 174,85 230,108 174,131 198,186 145,164 120,210 95,164 42,186 66,131 10,108 66,85 42,30 95,52" fill="#1e3a8a" stroke="#facc15" stroke-width="4"/>
+                        <circle cx="120" cy="108" r="74" fill="#090d16" stroke="#facc15" stroke-width="4"/>
+                        <circle cx="120" cy="108" r="56" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
+                        <path d="M52,118 Q58,96 82,92 L112,90 L148,90 Q172,92 182,118 L190,132 Q194,140 184,144 L50,144 Q40,140 52,132 Z" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
+                        <path d="M85,90 L98,72 L144,72 L157,90 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                        <path d="M98,74 L142,74 L151,89 L91,89 Z" fill="#38bdf8" opacity="0.85"/>
+                        <rect x="106" y="62" width="28" height="8" rx="3" fill="#0f172a" stroke="#facc15" stroke-width="1"/>
+                        <rect x="108" y="64" width="11" height="4" rx="1.5" fill="#ef4444"/>
+                        <rect x="121" y="64" width="11" height="4" rx="1.5" fill="#3b82f6"/>
+                        <circle cx="113" cy="66" r="3" fill="#fca5a5" opacity="0.8"/>
+                        <circle cx="127" cy="66" r="3" fill="#93c5fd" opacity="0.8"/>
+                        <line x1="120" y1="90" x2="120" y2="144" stroke="#475569" stroke-width="1.5"/>
+                        <rect x="82" y="110" width="12" height="3.5" rx="1.5" fill="#38bdf8"/>
+                        <rect x="146" y="110" width="12" height="3.5" rx="1.5" fill="#38bdf8"/>
+                        <circle cx="120" cy="116" r="8" fill="#1e3a8a" stroke="#facc15" stroke-width="1.5"/>
+                        <polygon points="120,110 122,114 126,115 123,118 124,122 120,120 116,122 117,118 114,115 118,114" fill="#facc15"/>
+                        <circle cx="82" cy="144" r="14" fill="#020617" stroke="#facc15" stroke-width="4"/>
+                        <circle cx="82" cy="144" r="6" fill="#475569" stroke="#38bdf8" stroke-width="1"/>
+                        <circle cx="158" cy="144" r="14" fill="#020617" stroke="#facc15" stroke-width="4"/>
+                        <circle cx="158" cy="144" r="6" fill="#475569" stroke="#38bdf8" stroke-width="1"/>
+                        <rect x="70" y="160" width="100" height="24" rx="6" fill="#1e3a8a" stroke="#facc15" stroke-width="2"/>
+                        <text x="120" y="177" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle" letter-spacing="2.5">NHMP</text>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/40">N-5 Central-1 Okara</span>
+                    <h2 class="text-xl font-black text-white mt-1.5">NHMP Motor Transport Fleet</h2>
+                    <p class="text-xs text-slate-400">Maintenance & Security Control</p>
+                </div>
+            </div>
+
+            <!-- Device Status Banner -->
+            <div id="device-status-alert" class="hidden rounded-2xl p-4 text-xs space-y-2 border">
+                <div class="flex items-center gap-2 font-black" id="device-status-title">
+                    <i class="fa-solid fa-shield-halved"></i> <span>Device Verification Required</span>
+                </div>
+                <p id="device-status-desc" class="leading-relaxed opacity-90"></p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Device / Officer Name</label>
+                    <input type="text" id="login-device-name" required placeholder="e.g. Malik Husnain Nazir / Officer" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Login ID</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user-shield absolute left-3.5 top-3 text-amber-400 text-xs"></i>
+                        <input type="text" id="login-userid" required placeholder="Enter Login ID" class="w-full pl-9 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-3 text-amber-400 text-xs"></i>
+                        <input type="password" id="login-password" required placeholder="Enter Password" class="w-full pl-9 pr-10 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-white text-xs">
+                            <i id="pwd-eye-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="login-submit-btn" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> Login & Verify Device
+                </button>
+            </form>
+
+            <div class="pt-3 border-t border-slate-800 text-center space-y-1">
+                <p class="text-[11px] font-bold text-amber-300">&copy; 2026 All Rights Reserved to Malik Husnain (03167810582)</p>
+                <p class="text-[10px] text-slate-400">Authorized Motorway Police Fleet Management & SOP Control System</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTENT (Hidden until Authenticated & Approved) -->
+    <div id="main-app-wrapper" class="hidden">
+        <!-- App Header with Pakistan Motorway Police Emblem -->
+        <header class="bg-slate-900/90 border-b border-amber-500/30 sticky top-0 z-30 shadow-2xl backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950 flex items-center justify-center shadow-xl shadow-amber-500/20 border-2 border-amber-400 overflow-hidden flex-shrink-0 p-0.5 relative group">
+                        <svg viewBox="0 0 240 240" class="w-full h-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="120,6 145,52 198,30 174,85 230,108 174,131 198,186 145,164 120,210 95,164 42,186 66,131 10,108 66,85 42,30 95,52" fill="#1e3a8a" stroke="#facc15" stroke-width="4"/>
+                            <circle cx="120" cy="108" r="74" fill="#090d16" stroke="#facc15" stroke-width="4"/>
+                            <circle cx="120" cy="108" r="56" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
+                            <path d="M52,118 Q58,96 82,92 L112,90 L148,90 Q172,92 182,118 L190,132 Q194,140 184,144 L50,144 Q40,140 52,132 Z" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
+                            <path d="M85,90 L98,72 L144,72 L157,90 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                            <path d="M98,74 L142,74 L151,89 L91,89 Z" fill="#38bdf8" opacity="0.85"/>
+                            <rect x="106" y="62" width="28" height="8" rx="3" fill="#0f172a" stroke="#facc15" stroke-width="1"/>
+                            <rect x="108" y="64" width="11" height="4" rx="1.5" fill="#ef4444"/>
+                            <rect x="121" y="64" width="11" height="4" rx="1.5" fill="#3b82f6"/>
+                            <line x1="120" y1="90" x2="120" y2="144" stroke="#475569" stroke-width="1.5"/>
+                            <rect x="82" y="110" width="12" height="3.5" rx="1.5" fill="#38bdf8"/>
+                            <rect x="146" y="110" width="12" height="3.5" rx="1.5" fill="#38bdf8"/>
+                            <circle cx="120" cy="116" r="8" fill="#1e3a8a" stroke="#facc15" stroke-width="1.5"/>
+                            <polygon points="120,110 122,114 126,115 123,118 124,122 120,120 116,122 117,118 114,115 118,114" fill="#facc15"/>
+                            <circle cx="82" cy="144" r="14" fill="#020617" stroke="#facc15" stroke-width="4"/>
+                            <circle cx="82" cy="144" r="6" fill="#475569" stroke="#38bdf8" stroke-width="1"/>
+                            <circle cx="158" cy="144" r="14" fill="#020617" stroke="#facc15" stroke-width="4"/>
+                            <circle cx="158" cy="144" r="6" fill="#475569" stroke="#38bdf8" stroke-width="1"/>
+                            <rect x="70" y="160" width="100" height="24" rx="6" fill="#1e3a8a" stroke="#facc15" stroke-width="2"/>
+                            <text x="120" y="177" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle" letter-spacing="2.5">NHMP</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/40 shadow-sm">N-5 Central-1 Okara</span>
+                            <button onclick="openEditBeatInfoModal()" title="Click to Edit Beat Name & Officer Info" class="group flex items-center gap-1.5 text-left hover:bg-slate-800 px-2 py-0.5 rounded-lg transition">
+                                <h1 id="header-beat-title" class="text-base sm:text-lg font-extrabold tracking-tight text-white">NHMP Motor Transport Fleet</h1>
+                                <i class="fa-solid fa-pen-to-square text-[11px] text-amber-400 opacity-70 group-hover:opacity-100"></i>
+                            </button>
+                        </div>
+                        <div class="text-xs font-medium text-slate-300 mt-0.5 space-y-0.5">
+                            <div id="header-logged-user-role" class="text-amber-300 font-bold">Maintenance & Security Control</div>
+                            <div class="text-slate-300">Regards: <span id="header-officer-name-display" class="font-bold text-white">Malik Husnain Nazir (A-2511)</span> &bull; <a id="header-officer-phone" href="tel:03167810582" class="text-amber-400 hover:text-amber-300 font-bold"><i class="fa-solid fa-phone text-[10px] mr-1"></i>03167810582</a></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- MT Contacts Button -->
+                    <button onclick="openContactsModal()" class="bg-slate-800 hover:bg-slate-700 border border-amber-500/50 text-xs px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-2 shadow-md text-amber-300">
+                        <i class="fa-solid fa-address-book text-amber-400"></i> MT Contacts
+                    </button>
+                    <!-- Repair & Maintenance Log Button -->
+                    <button onclick="openRepairModal()" class="bg-slate-800 hover:bg-slate-700 border border-amber-500/50 text-xs px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-2 shadow-md text-amber-300">
+                        <i class="fa-solid fa-wrench text-amber-400"></i> Repair & Maintenance
+                    </button>
+                    <!-- Fuel Consumption Report Button -->
+                    <button onclick="openFuelModal()" class="bg-slate-800 hover:bg-slate-700 border border-amber-500/50 text-xs px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-2 shadow-md text-amber-300">
+                        <i class="fa-solid fa-gas-pump text-amber-400"></i> Fuel Report
+                    </button>
+                    <!-- Devices & Access (Admin Only) -->
+                    <button id="nav-btn-devices" onclick="openAdminDevicesModal()" class="bg-slate-800 hover:bg-slate-700 border border-amber-500/50 text-xs px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-2 shadow-md text-amber-300">
+                        <i class="fa-solid fa-mobile-screen-button text-amber-400"></i> Devices & Access
+                    </button>
+                    <!-- Backup & Data (Admin Only) -->
+                    <button id="nav-btn-backup" onclick="openExportModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-3.5 py-2 rounded-xl font-semibold transition flex items-center gap-2 shadow-md text-slate-200">
+                        <i class="fa-solid fa-cloud-arrow-down text-amber-400"></i> Backup & Data
+                    </button>
+                    <button onclick="openAddVehicleModal()" class="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 text-xs px-4 py-2 rounded-xl font-extrabold transition flex items-center gap-2 shadow-lg shadow-amber-500/20">
+                        <i class="fa-solid fa-plus"></i> Add Vehicle
+                    </button>
+                    <!-- Logout Button -->
+                    <button onclick="handleLogout()" title="Secure Logout" class="bg-rose-950/80 hover:bg-rose-900 border border-rose-700 text-rose-200 text-xs px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1.5 shadow-md">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+            <!-- AI Fleet Assistant Chat Box Section -->
+            <div class="bg-slate-900/90 border border-amber-500/30 rounded-3xl p-5 shadow-2xl backdrop-blur-md space-y-4">
+                <div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleSection('ai-chat')">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-amber-500/20">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-black text-white">AI Fleet Assistant</h3>
+                            <p class="text-xs text-slate-400">Ask any questions regarding vehicle maintenance, SOPs, and fuel statistics</p>
+                        </div>
+                    </div>
+                    <i id="ai-chat-chevron" class="fa-solid fa-chevron-down text-amber-400 text-sm transition-transform duration-300"></i>
+                </div>
+
+                <div id="ai-chat-collapse-content" class="hidden pt-4 border-t border-slate-800 space-y-4">
+                    <div id="ai-chat-messages" class="h-64 overflow-y-auto space-y-3 p-3 bg-slate-950/80 rounded-2xl border border-slate-800 text-xs">
+                        <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl text-slate-200 max-w-[85%]">
+                            <strong class="text-amber-400 block mb-1"><i class="fa-solid fa-robot mr-1"></i> AI Assistant:</strong>
+                            Hello! I am your NHMP Motor Transport Fleet Assistant. You can ask me any questions about vehicle maintenance, oil change due dates, or fuel consumption reports.
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="ai-chat-input" onkeypress="handleAiChatKeypress(event)" placeholder="e.g. Which vehicle's oil is due? Or details about IDP-4388..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 font-medium">
+                        <button onclick="sendAiChatMessage()" class="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center gap-2 flex-shrink-0">
+                            <i class="fa-solid fa-paper-plane"></i> Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Collapsible Control & Summary Bars -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                
+                <!-- 1. SOP Bar Toggle (Hidden by default unless Master Admin Unlocks) -->
+                <div id="sop-section-wrapper" class="hidden bg-slate-900/90 border border-amber-500/30 rounded-2xl p-4 shadow-xl backdrop-blur-md">
+                    <div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleSection('sop')">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-amber-400 text-xs">
+                                <i class="fa-solid fa-sliders"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h3 class="text-xs font-black text-white tracking-wide uppercase">SOP Intervals</h3>
+                                    <span id="sop-badge-status" class="text-[9px] bg-amber-500/10 text-amber-300 border border-amber-500/40 px-1.5 py-0.2 rounded font-bold"><i class="fa-solid fa-lock-open"></i> Unlocked</span>
+                                </div>
+                                <p class="text-[10px] text-slate-400">Master Admin protected limits</p>
+                            </div>
+                        </div>
+                        <i id="sop-chevron" class="fa-solid fa-chevron-down text-amber-400 text-xs transition-transform duration-300"></i>
+                    </div>
+                    <div id="sop-collapse-content" class="hidden pt-4 mt-3 border-t border-slate-800 space-y-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Diesel Vehicle Engine Oil (KM)</label>
+                            <input type="number" id="sop-diesel-oil" value="2000" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Petrol Vehicle Engine Oil (KM)</label>
+                            <input type="number" id="sop-petrol-oil" value="4000" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Diesel Vehicle AC,Air,Fuel Filter (KM)</label>
+                            <input type="number" id="sop-diesel-filter" value="10000" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Petrol Vehicle AC,Air Filter (KM)</label>
+                            <input type="number" id="sop-petrol-filter" value="12000" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Gear Oil (KM)</label>
+                            <input type="number" id="sop-gear-oil" value="50000" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Spark Plug (KM)</label>
+                            <input type="number" id="sop-spark-plug" value="30000" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Disc Pad (KM)</label>
+                            <input type="number" id="sop-disc-pad" value="30000" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Tyres (KM)</label>
+                            <input type="number" id="sop-tyre" value="40000" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Battery All Petrol Vehicles (Months)</label>
+                            <input type="number" id="sop-bat-petrol" value="9" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">MC Battery (Months)</label>
+                            <input type="number" id="sop-bat-mc" value="12" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Battery Unmarked Pickup (Months)</label>
+                            <input type="number" id="sop-bat-4388" value="12" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Battery Diesel Vehicle (Months)</label>
+                            <input type="number" id="sop-bat-diesel" value="6" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1">Generator Engine Oil & Filters (Hours)</label>
+                            <input type="number" id="sop-gen-service" value="100" onchange="saveSops()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                        </div>
+                        <button onclick="resetSopsToDefault(event)" class="w-full bg-slate-950 hover:bg-slate-900 text-amber-300 border border-slate-800 py-2 rounded-xl text-xs font-bold transition">Reset Defaults</button>
+                    </div>
+                </div>
+
+                <!-- 2. Odometer & Hours Quick Update Bar -->
+                <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-4 shadow-xl backdrop-blur-md">
+                    <div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleSection('odo')">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-amber-400 text-xs">
+                                <i class="fa-solid fa-gauge-high"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-black text-white tracking-wide uppercase">Odometer Update</h3>
+                                <p class="text-[10px] text-slate-400">Quick bulk meter entry</p>
+                            </div>
+                        </div>
+                        <i id="odo-chevron" class="fa-solid fa-chevron-down text-amber-400 text-xs transition-transform duration-300"></i>
+                    </div>
+                    <div id="odo-collapse-content" class="hidden pt-4 mt-3 border-t border-slate-800 space-y-2.5">
+                        <div id="odo-quick-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                            <!-- Dynamic Odometer Quick Inputs -->
+                        </div>
+                        <button onclick="saveAllOdometers()" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 py-2 rounded-xl text-xs font-extrabold transition shadow-md shadow-amber-500/20 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-floppy-disk"></i> Save All Meters
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Engine Oil Due Summary Toggle -->
+                <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-4 shadow-xl backdrop-blur-md">
+                    <div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleSection('oil')">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-amber-400 text-xs">
+                                <i class="fa-solid fa-oil-can"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-black text-white tracking-wide uppercase">Engine Oil Due</h3>
+                                <p class="text-[10px] text-slate-400">View oil statuses</p>
+                            </div>
+                        </div>
+                        <i id="oil-chevron" class="fa-solid fa-chevron-down text-amber-400 text-xs transition-transform duration-300"></i>
+                    </div>
+                    <div id="oil-collapse-content" class="hidden pt-4 mt-3 border-t border-slate-800 space-y-2.5">
+                        <div id="oil-summary-counts" class="flex flex-wrap gap-1 mb-2"></div>
+                        <div id="oil-due-quick-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- 4. Alerts Center Toggle -->
+                <div id="alerts-widget-box" class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-4 shadow-xl backdrop-blur-md">
+                    <div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleSection('alerts')">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-rose-500/20 flex items-center justify-center text-rose-400 text-xs">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-black text-rose-300 tracking-wide uppercase">Alerts Center</h3>
+                                <p id="alerts-count-label" class="text-[10px] text-rose-400/80">0 overdue units</p>
+                            </div>
+                        </div>
+                        <i id="alerts-chevron" class="fa-solid fa-chevron-down text-rose-400 text-xs transition-transform duration-300"></i>
+                    </div>
+                    <div id="alerts-collapse-content" class="hidden pt-4 mt-3 border-t border-slate-800 space-y-2 max-h-60 overflow-y-auto pr-1">
+                        <!-- Dynamic Alerts -->
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Summary Dashboard Stats Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl shadow-xl backdrop-blur-md">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Total Fleet Units</span>
+                    <div class="flex items-baseline justify-between">
+                        <h2 id="stat-total" class="text-2xl font-black text-white">11</h2>
+                        <i class="fa-solid fa-truck-monster text-amber-400 text-lg opacity-60"></i>
+                    </div>
+                </div>
+                <div class="bg-slate-900/80 border border-emerald-900/50 p-4 rounded-2xl shadow-xl backdrop-blur-md">
+                    <span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block mb-1">Green</span>
+                    <div class="flex items-baseline justify-between">
+                        <h2 id="stat-ok" class="text-2xl font-black text-emerald-400">0</h2>
+                        <i class="fa-solid fa-circle-check text-emerald-400 text-lg opacity-60"></i>
+                    </div>
+                </div>
+                <div class="bg-slate-900/80 border border-amber-900/50 p-4 rounded-2xl shadow-xl backdrop-blur-md">
+                    <span class="text-[11px] font-bold text-yellow-400 uppercase tracking-wider block mb-1">Yellow</span>
+                    <div class="flex items-baseline justify-between">
+                        <h2 id="stat-warning" class="text-2xl font-black text-yellow-400">0</h2>
+                        <i class="fa-solid fa-clock text-yellow-400 text-lg opacity-60"></i>
+                    </div>
+                </div>
+                <div class="bg-slate-900/80 border border-rose-900/50 p-4 rounded-2xl shadow-xl backdrop-blur-md">
+                    <span class="text-[11px] font-bold text-rose-400 uppercase tracking-wider block mb-1">Red</span>
+                    <div class="flex items-baseline justify-between">
+                        <h2 id="stat-overdue" class="text-2xl font-black text-rose-400">0</h2>
+                        <i class="fa-solid fa-triangle-exclamation text-rose-400 text-lg opacity-60"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="flex flex-col sm:flex-row gap-3 items-center justify-between bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+                <div class="relative w-full sm:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+                    <input type="text" id="search-input" placeholder="Search by Vehicle No..." oninput="renderVehicles()" 
+                        class="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div class="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+                    <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-amber-400 text-slate-950 shadow-md">All Fleet</button>
+                    <button onclick="setFilter('overdue')" id="filter-overdue" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">Overdue Only</button>
+                    <button onclick="setFilter('diesel')" id="filter-diesel" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">Diesel Units</button>
+                    <button onclick="setFilter('petrol')" id="filter-petrol" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">Petrol Units</button>
+                </div>
+            </div>
+
+            <!-- Fleet Grid Cards -->
+            <div id="fleet-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Dynamically Rendered Cards -->
+            </div>
+
+        </main>
+
+        <!-- OFFICIAL FOOTER & COPYRIGHT NOTICE -->
+        <footer class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-6 text-center border-t border-slate-800 mt-12 space-y-2">
+            <p class="text-xs font-bold text-amber-300">
+                &copy; 2026 N-5 Central-1 Okara - Maintenance & Security Control. All Rights Reserved.
+            </p>
+            <p class="text-[11px] text-slate-400">
+                Sole Application Owner & Administrator: <span class="text-white font-black">Malik Husnain Nazir (A-2511)</span> (<a href="tel:03167810582" class="text-amber-400 font-bold hover:underline">03167810582</a>). Unauthorized distribution, modification, or commercial use is strictly prohibited.
+            </p>
+        </footer>
+    </div>
+
+    <!-- MT CONTACTS DIRECTORY MODAL -->
+    <div id="contacts-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400">
+                        <i class="fa-solid fa-address-book"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">MT Contacts</h3>
+                        <p class="text-[11px] text-slate-400">Manage MTO officers and fleet mechanics contacts & photos</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="contact-add-btn-modal" onclick="openAddContactModal()" class="hidden bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-xs transition shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Add New Contact
+                    </button>
+                    <button onclick="closeContactsModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <h4 class="text-xs font-black text-amber-300 uppercase tracking-wider mb-3"><i class="fa-solid fa-user-shield mr-1.5"></i> MTO Officers Directory</h4>
+                    <div id="mto-contacts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <!-- Dynamic MTO Contacts -->
+                    </div>
+                </div>
+                <div class="pt-4 border-t border-slate-800">
+                    <h4 class="text-xs font-black text-amber-300 uppercase tracking-wider mb-3"><i class="fa-solid fa-wrench mr-1.5"></i> Fleet Mechanics Directory</h4>
+                    <div id="mechanics-contacts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3">
+                        <!-- Dynamic Mechanics Contacts -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPAIR & MAINTENANCE DASHBOARD MODAL -->
+    <div id="repair-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400">
+                        <i class="fa-solid fa-wrench"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Repair & Maintenance Dashboard</h3>
+                        <p class="text-[11px] text-slate-400">Track vehicle workshop repairs, costs, and photographic logs</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="openAddRepairRecordModal()" class="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-xs transition shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Add Repair Record
+                    </button>
+                    <button onclick="closeRepairModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+                </div>
+            </div>
+
+            <!-- Total Repair Cost Box -->
+            <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border border-amber-500/40 p-4 rounded-2xl flex items-center justify-between shadow-xl">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 text-lg">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Accumulated Repair Cost</span>
+                        <h4 id="total-repair-cost-display" class="text-xl font-black text-amber-400">PKR 0</h4>
+                    </div>
+                </div>
+                <div class="text-right text-[11px] text-slate-400 font-medium">
+                    Auto-updated on add/delete
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-950 text-amber-300 border-b border-slate-800">
+                            <th class="p-3 font-extrabold">Vehicle No</th>
+                            <th class="p-3 font-extrabold">Date</th>
+                            <th class="p-3 font-extrabold">Workshop Name</th>
+                            <th class="p-3 font-extrabold">Repair & Maintenance Details</th>
+                            <th class="p-3 font-extrabold">Cost (PKR)</th>
+                            <th class="p-3 font-extrabold">Photos</th>
+                            <th class="p-3 font-extrabold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="repair-records-tbody" class="divide-y divide-slate-800/80">
+                        <!-- Dynamic Repair Records -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT REPAIR RECORD MODAL -->
+    <div id="repair-form-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-5">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <h3 id="repair-form-modal-title" class="text-base font-bold text-white"><i class="fa-solid fa-screwdriver-wrench text-amber-400 mr-2"></i> Add Repair Record</h3>
+                <button onclick="closeRepairFormModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <form onsubmit="handleRepairFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="repair-edit-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Vehicle Number</label>
+                    <select id="repair-veh-id" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                        <!-- Dynamic Fleet Options -->
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">Date</label>
+                        <input type="date" id="repair-date" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">Cost (PKR)</label>
+                        <input type="number" id="repair-cost" required placeholder="e.g. 5000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Workshop Name</label>
+                    <input type="text" id="repair-workshop" required placeholder="e.g. Central Motor Workshop Chichawatni" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Repair & Maintenance Details</label>
+                    <textarea id="repair-details" rows="3" required placeholder="Describe parts replaced, engine tuning, oil filter change etc..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Upload Photos (Multiple, Auto-Compressed)</label>
+                    <input type="file" id="repair-photo-files" accept="image/*" multiple onchange="handleRepairPhotosUpload(event)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 mb-2">
+                    <div id="repair-photos-preview-container" class="flex flex-wrap gap-2"></div>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs transition shadow-lg">Save Repair Record</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN PHOTO VIEWER MODAL -->
+    <div id="photo-viewer-modal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[80] hidden flex items-center justify-center p-4">
+        <div class="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center justify-center space-y-4">
+            <button onclick="closePhotoViewer()" class="absolute -top-12 right-0 w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center text-lg z-10 shadow-lg">&times;</button>
+            <img id="photo-viewer-img" src="" alt="Repair Photo" class="max-w-full max-h-[80vh] object-contain rounded-2xl border-2 border-amber-500 shadow-2xl">
+        </div>
+    </div>
+
+    <!-- FUEL CONSUMPTION REPORT MODAL -->
+    <div id="fuel-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400">
+                        <i class="fa-solid fa-gas-pump"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Fuel Consumption Report</h3>
+                        <p class="text-[11px] text-slate-400">Monthly mileage & fuel average tracking dashboard</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="saveAllFuelReports()" class="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Report
+                    </button>
+                    <button onclick="closeFuelModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-950 text-amber-300 border-b border-slate-800">
+                            <th class="p-3 font-extrabold">Vehicle No</th>
+                            <th class="p-3 font-extrabold">Start Meter</th>
+                            <th class="p-3 font-extrabold">End Meter</th>
+                            <th class="p-3 font-extrabold">Total Mileage</th>
+                            <th class="p-3 font-extrabold">Prev Fuel</th>
+                            <th class="p-3 font-extrabold">Fuel Drawn</th>
+                            <th class="p-3 font-extrabold">Total Fuel</th>
+                            <th class="p-3 font-extrabold">In Tank</th>
+                            <th class="p-3 font-extrabold">Consumed</th>
+                            <th class="p-3 font-extrabold text-right">Average (KM/L)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fuel-report-tbody" class="divide-y divide-slate-800/80">
+                        <!-- Dynamic Fuel Rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACT EDIT / ADD MODAL -->
+    <div id="contact-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-5">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <h3 id="contact-modal-title" class="text-base font-bold text-white"><i class="fa-solid fa-address-card text-amber-400 mr-2"></i> Edit Contact</h3>
+                <button onclick="closeContactModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <form onsubmit="handleContactFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="contact-edit-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Category</label>
+                    <select id="contact-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white">
+                        <option value="mto">MTO Officer</option>
+                        <option value="mechanic">Fleet Mechanic</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Designation / Title</label>
+                    <input type="text" id="contact-desig" required placeholder="e.g. MTO Beat 16 Chichawatni" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Officer / Mechanic Name</label>
+                    <input type="text" id="contact-name" required placeholder="e.g. Malik Husnain Nazir" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Mobile Number</label>
+                    <input type="text" id="contact-phone" required placeholder="e.g. 03167810582" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Photo (Upload from Device or paste Image URL)</label>
+                    <input type="file" id="contact-photo-file" accept="image/*" onchange="handleContactPhotoUpload(event)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 mb-2">
+                    <input type="text" id="contact-photo-url" placeholder="Or paste image URL here..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs transition shadow-lg">Save Contact</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN DEVICES & CREDENTIALS MODAL -->
+    <div id="admin-devices-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Admin Devices & Staff Accounts Manager</h3>
+                        <p class="text-[11px] text-slate-400">Manage custom staff login credentials, beat titles, and device permissions</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminDevicesModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+            </div>
+
+            <!-- Master Admin Login Credentials Modification Panel -->
+            <div class="bg-slate-950 border border-amber-500/40 rounded-2xl p-4 space-y-3">
+                <h4 class="text-xs font-black text-amber-300 uppercase tracking-wider"><i class="fa-solid fa-key mr-1.5"></i> Change Master Admin Login ID & Password</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-300 mb-1">Master Admin Login ID</label>
+                        <input type="text" id="admin-set-master-id" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-300 mb-1">Master Admin Password</label>
+                        <input type="text" id="admin-set-master-pwd" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+                    </div>
+                </div>
+                <div class="flex justify-end pt-1">
+                    <button onclick="updateMasterAdminCredentials()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs transition shadow-md">
+                        Save Master Admin Credentials
+                    </button>
+                </div>
+            </div>
+
+            <!-- Custom Staff Accounts Management Panel -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-black text-amber-300 uppercase tracking-wider"><i class="fa-solid fa-users-gear mr-1.5"></i> Staff Accounts & Beat Titles</h4>
+                    <button onclick="openAddStaffAccountModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Add New Staff Account
+                    </button>
+                </div>
+                <div id="staff-accounts-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    <!-- Dynamic staff accounts list -->
+                </div>
+            </div>
+
+            <!-- Registered Devices List -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-black text-white uppercase tracking-wider">Registered Mobiles & Browsers</h4>
+                    <span id="total-devices-count" class="text-[11px] text-slate-400 font-semibold">0 Devices</span>
+                </div>
+                <div id="registered-devices-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                    <!-- Dynamic Devices List -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT STAFF ACCOUNT MODAL -->
+    <div id="staff-account-form-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-5">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <h3 id="staff-modal-title" class="text-base font-bold text-white"><i class="fa-solid fa-user-gear text-amber-400 mr-2"></i> Create Staff Account</h3>
+                <button onclick="closeStaffAccountFormModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <form onsubmit="handleStaffAccountSubmit(event)" class="space-y-4">
+                <input type="hidden" id="staff-edit-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Staff / Officer Name (e.g. APO Mudassar Ali)</label>
+                    <input type="text" id="staff-fullname" required placeholder="e.g. APO Mudassar Ali" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white font-bold focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Beat / Unit Title (e.g. Beat-15 Sahiwal)</label>
+                    <input type="text" id="staff-beattitle" required placeholder="e.g. Beat-15 Sahiwal" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white font-bold focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Custom Login ID</label>
+                    <input type="text" id="staff-login-id" required placeholder="e.g. mudassar15" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white font-bold focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Login Password</label>
+                    <input type="text" id="staff-login-pwd" required placeholder="e.g. 1515" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white font-bold focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition shadow-lg">Save Staff Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Detailed Vehicle Maintenance Modal -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-amber-400">
+                        <i class="fa-solid fa-wrench"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-vehicle-title" class="text-base font-black text-white">Vehicle Maintenance Manager</h3>
+                        <p class="text-xs text-slate-400">Update maintenance records & replacement history</p>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition">&times;</button>
+            </div>
+            
+            <div id="modal-body-content" class="space-y-4">
+                <!-- Dynamic Modal Form Content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-rose-900/60 rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-5">
+            <div class="flex items-center gap-3 text-rose-400">
+                <div class="w-10 h-10 rounded-xl bg-rose-950/80 border border-rose-800 flex items-center justify-center">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-black text-white">Remove Vehicle?</h3>
+                    <p id="delete-modal-text" class="text-xs text-slate-400">This action cannot be undone.</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition">Cancel</button>
+                <button onclick="confirmDeleteVehicle()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-rose-600/20">Delete Unit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export & Import Backup Modal -->
+    <div id="export-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-5">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white"><i class="fa-solid fa-database text-amber-400 mr-2"></i> Fleet Data Backup & Recovery</h3>
+                <button onclick="closeExportModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">Save your complete fleet data, call signs, and meter history as a secure JSON backup file or CSV spreadsheet report.</p>
+            <div class="flex flex-col gap-2.5">
+                <button onclick="exportJSON()" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-amber-400/20">
+                    <i class="fa-solid fa-download"></i> Download JSON Backup
+                </button>
+                <button onclick="exportCSV()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-file-excel text-amber-400"></i> Download CSV Spreadsheet Report
+                </button>
+                <label class="w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-200 font-bold py-2.5 rounded-xl text-xs text-center cursor-pointer transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-upload"></i> Restore from JSON Backup
+                    <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Vehicle Modal -->
+    <div id="add-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-5">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white"><i class="fa-solid fa-car-side text-amber-400 mr-2"></i> Add New Fleet Vehicle</h3>
+                <button onclick="closeAddVehicleModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <form onsubmit="handleAddNewVehicle(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Vehicle Number / ID</label>
+                    <input type="text" id="add-veh-id" required placeholder="e.g. IDP-9999" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Call Sign</label>
+                    <input type="text" id="add-veh-callsign" placeholder="e.g. Beat-16 Patrol 5" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Vehicle Type</label>
+                    <select id="add-veh-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                        <option value="petrol">Petrol Vehicle (4,000 KM oil SOP)</option>
+                        <option value="diesel">Diesel Vehicle (2,000 KM oil SOP)</option>
+                        <option value="motorcycle">Motorcycle (1,000 KM oil SOP)</option>
+                        <option value="generator">Generator (100 Hours SOP)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Initial Meter / Hours Reading</label>
+                    <input type="number" id="add-veh-meter" required placeholder="e.g. 150000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition shadow-lg shadow-amber-500/20">Add Vehicle to Fleet</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MASTER SOP PASSWORD UNLOCK MODAL -->
+    <div id="edit-unlock-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-5">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">SOP Protection Lock</h3>
+                        <p class="text-[11px] text-slate-400">Enter master password to unlock SOP modification</p>
+                    </div>
+                </div>
+                <button onclick="closeEditUnlockModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <form onsubmit="submitEditUnlock(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Master SOP Password</label>
+                    <input type="password" id="edit-unlock-password-input" required placeholder="Enter Master SOP Password" class="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3.5 py-2.5 text-xs text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeEditUnlockModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold rounded-xl text-xs shadow-lg">
+                        <i class="fa-solid fa-unlock mr-1"></i> Unlock SOP
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- EDIT BEAT & OFFICER INFO MODAL -->
+    <div id="edit-beat-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-5">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400">
+                        <i class="fa-solid fa-building-shield"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Edit Fleet Header Info</h3>
+                        <p class="text-[11px] text-slate-400">Update Title, Officer Name and Contact details</p>
+                    </div>
+                </div>
+                <button onclick="closeEditBeatModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <form onsubmit="saveBeatInfoChanges(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Fleet Title</label>
+                    <input type="text" id="input-beat-title" required placeholder="e.g. NHMP Motor Transport Fleet" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white font-bold focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Officer Name</label>
+                    <input type="text" id="input-officer-name" required placeholder="e.g. MALIK HUSNAIN NAZIR (A-2511)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white font-bold focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Contact Number</label>
+                    <input type="text" id="input-officer-phone" required placeholder="e.g. 03167810582" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white font-bold focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <div class="pt-2 border-t border-slate-800">
+                    <label class="block text-xs font-bold text-amber-300 mb-1"><i class="fa-solid fa-lock mr-1"></i> Master Password Required</label>
+                    <input type="password" id="input-beat-master-pwd" required placeholder="Enter Master Password to Save" class="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3.5 py-2 text-xs text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditBeatModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold rounded-xl text-xs shadow-lg">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        const STORAGE_KEY = "nhmp_fleet_v25";
+        const SOP_STORAGE_KEY = "nhmp_sops_v25";
+        const LOCAL_DEVICES_KEY = "nhmp_devices_v25";
+        const STAFF_ACCOUNTS_KEY = "nhmp_staff_accounts_v25";
+        const ACTIVE_USER_KEY = "nhmp_active_user_v25";
+        const MASTER_ADMIN_KEY = "nhmp_master_admin_v25";
+        const BEAT_INFO_STORAGE_KEY = "nhmp_header_v25";
+        const FUEL_REPORT_KEY = "nhmp_fuel_v25";
+        const CONTACTS_STORAGE_KEY = "nhmp_contacts_v25";
+        const REPAIR_STORAGE_KEY = "nhmp_repair_logs_v25";
+
+        let masterAdminCreds = JSON.parse(localStorage.getItem(MASTER_ADMIN_KEY)) || {
+            adminId: "husnain",
+            adminPwd: "beat16admin"
+        };
+
+        let appCredentials = {
+            editPwd: "16786"
+        };
+
+        let staffAccounts = JSON.parse(localStorage.getItem(STAFF_ACCOUNTS_KEY)) || [
+            { id: "staff_15", name: "APO Mudassar Ali", beatTitle: "Beat-15 Sahiwal", loginId: "nhmp15", pwd: "1515" }
+        ];
+
+        let activeLoggedUser = JSON.parse(localStorage.getItem(ACTIVE_USER_KEY)) || null;
+
+        let beatHeaderInfo = JSON.parse(localStorage.getItem(BEAT_INFO_STORAGE_KEY)) || {
+            beatTitle: "NHMP Motor Transport Fleet",
+            officerName: "Malik Husnain Nazir (A-2511)",
+            officerPhone: "03167810582"
+        };
+
+        const DEFAULT_CONTACTS = [
+            { id: "m1", category: "mto", designation: "MTO Headquarters", name: "Officer Name", phone: "03000000000", photo: "" },
+            { id: "m2", category: "mto", designation: "A/MTO Headquarters", name: "Officer Name", phone: "03000000000", photo: "" },
+            { id: "m3", category: "mto", designation: "MTO Beat 12 Maraka", name: "Officer Name", phone: "03000000000", photo: "" },
+            { id: "m4", category: "mto", designation: "MTO Beat 13 Jamber", name: "Officer Name", phone: "03000000000", photo: "" },
+            { id: "m5", category: "mto", designation: "MTO Beat 14 Renala", name: "Officer Name", phone: "03000000000", photo: "" },
+            { id: "m6", category: "mto", designation: "MTO Beat 15 Sahiwal", name: "APO Mudassar Ali", phone: "03000000000", photo: "" },
+            { id: "m7", category: "mto", designation: "MTO Beat 16 Chichawatni", name: "Malik Husnain Nazir", phone: "03167810582", photo: "" },
+            { id: "mech1", category: "mechanic", designation: "Head Fleet Mechanic", name: "Mechanic Name 1", phone: "03000000001", photo: "" },
+            { id: "mech2", category: "mechanic", designation: "Senior Diesel Mechanic", name: "Mechanic Name 2", phone: "03000000002", photo: "" },
+            { id: "mech3", category: "mechanic", designation: "Auto Electrician", name: "Mechanic Name 3", phone: "03000000003", photo: "" },
+            { id: "mech4", category: "mechanic", designation: "Assistant Workshop Mechanic", name: "Mechanic Name 4", phone: "03000000004", photo: "" }
+        ];
+
+        let contactsData = JSON.parse(localStorage.getItem(CONTACTS_STORAGE_KEY)) || DEFAULT_CONTACTS;
+        let repairLogsData = JSON.parse(localStorage.getItem(REPAIR_STORAGE_KEY)) || [];
+
+        function saveContacts() {
+            localStorage.setItem(CONTACTS_STORAGE_KEY, JSON.stringify(contactsData));
+            localStorage.setItem("nhmp_sync_trigger_v25", Date.now().toString());
+        }
+        function saveRepairLogs() {
+            localStorage.setItem(REPAIR_STORAGE_KEY, JSON.stringify(repairLogsData));
+            localStorage.setItem("nhmp_sync_trigger_v25", Date.now().toString());
+        }
+
+        const DEFAULT_FLEET = [
+            { id: "IDP-4388", callSign: "Patrol Leader 1", isDiesel: true, currentMeter: 159940, oilLast: 160189, gearLast: 122520, airLast: 161995, fuelLast: 150000, tyreLast: 145200, padLast: 101784, plugLast: 0, batteryDate: "2025-09-10" },
+            { id: "IDP-4024", callSign: "Patrol Alpha", isDiesel: true, currentMeter: 386178, oilLast: 386490, gearLast: 267800, airLast: 386550, fuelLast: 370000, tyreLast: 334896, padLast: 262986, plugLast: 0, batteryDate: "2025-11-22" },
+            { id: "IDP-3998", callSign: "Patrol Beta", isDiesel: true, currentMeter: 436360, oilLast: 436380, gearLast: 371720, airLast: 435750, fuelLast: 420000, tyreLast: 405780, padLast: 385780, plugLast: 0, batteryDate: "2025-08-10" },
+            { id: "IDP-4448", callSign: "Interceptor 01", isDiesel: false, currentMeter: 387140, oilLast: 390310, gearLast: 339670, airLast: 394460, fuelLast: 0, tyreLast: 350800, padLast: 335550, plugLast: 360000, batteryDate: "2026-02-08" },
+            { id: "IDP-4564", callSign: "Interceptor 02", isDiesel: false, currentMeter: 294874, oilLast: 298300, gearLast: 243840, airLast: 302400, fuelLast: 0, tyreLast: 260295, padLast: 251380, plugLast: 270000, batteryDate: "2025-12-02" },
+            { id: "IDP-4644", callSign: "Beat Mobile 3", isDiesel: false, currentMeter: 162560, oilLast: 163190, gearLast: 123005, airLast: 171190, fuelLast: 0, tyreLast: 134550, padLast: 129975, plugLast: 140000, batteryDate: "2025-05-20" },
+            { id: "IDP-4070", callSign: "Beat Mobile 4", isDiesel: false, currentMeter: 331935, oilLast: 334900, gearLast: 290829, airLast: 338960, fuelLast: 0, tyreLast: 307011, padLast: 270690, plugLast: 300000, batteryDate: "2025-10-06" },
+            { id: "IDP-4057", callSign: "Response Unit A", isDiesel: false, currentMeter: 383820, oilLast: 386424, gearLast: 353450, airLast: 390550, fuelLast: 0, tyreLast: 356250, padLast: 345820, plugLast: 350000, batteryDate: "2026-01-08" },
+            { id: "IDP-2444", callSign: "Heavy Duty SUV", isDiesel: false, currentMeter: 476376, oilLast: 480376, gearLast: 445640, airLast: 484100, fuelLast: 0, tyreLast: 464965, padLast: 437750, plugLast: 440000, batteryDate: "2025-10-23" },
+            { id: "IDP-4361", callSign: "Police Motorcycle 1", isDiesel: false, isMoto: true, currentMeter: 26414, oilLast: 27420, gearLast: 0, airLast: 0, fuelLast: 0, tyreLast: 16778, padLast: 19252, plugLast: 22000, batteryDate: "2024-07-24" },
+            { id: "Generator", callSign: "Station Power Gen", isGenerator: true, currentMeter: 2220, oilLast: 2308, airLast: 2200, fuelLast: 2200, batteryDate: "N/A" }
+        ];
+
+        let fleetData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_FLEET;
+        let fuelReportData = JSON.parse(localStorage.getItem(FUEL_REPORT_KEY)) || {};
+
+        function saveFleet() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(fleetData));
+            localStorage.setItem("nhmp_sync_trigger_v25", Date.now().toString());
+        }
+
+        const DEFAULT_SOPS = {
+            dieselOil: 2000, petrolOil: 4000, dieselFilter: 10000, petrolFilter: 12000,
+            gearOil: 50000, sparkPlug: 30000, discPad: 30000, tyre: 40000,
+            batPetrol: 9, batMc: 12, bat4388: 12, batDiesel: 6, genService: 100
+        };
+
+        let sops = JSON.parse(localStorage.getItem(SOP_STORAGE_KEY)) || DEFAULT_SOPS;
+        let activeFilter = 'all';
+        let currentEditingId = null;
+        let pendingDeleteId = null;
+        let isEditingUnlocked = false;
+        let pendingEditAction = null;
+        let tempRepairPhotos = [];
+
+        function getOrCreateDeviceId() {
+            let devId = localStorage.getItem("nhmp_device_uid_v25");
+            if (!devId) {
+                devId = 'MOB-' + Math.random().toString(36).substring(2, 7).toUpperCase() + '-' + Date.now().toString(36).slice(-4).toUpperCase();
+                localStorage.setItem("nhmp_device_uid_v25", devId);
+            }
+            return devId;
+        }
+
+        const MY_DEVICE_ID = getOrCreateDeviceId();
+
+        function getDeviceModelName() {
+            const ua = navigator.userAgent;
+            if (/android/i.test(ua)) return "Android Mobile Device";
+            if (/iPhone|iPad|iPod/.test(ua)) return "Apple iOS Device";
+            if (/Windows/.test(ua)) return "Windows PC / Laptop";
+            if (/Mac/.test(ua)) return "Mac Computer";
+            return "Web Browser / Mobile";
+        }
+
+        let registeredDevices = JSON.parse(localStorage.getItem(LOCAL_DEVICES_KEY)) || [
+            { id: MY_DEVICE_ID, name: "Malik Husnain Nazir (Master Admin Device)", status: "approved", role: "admin", lastLogin: new Date().toLocaleString() }
+        ];
+
+        function isMasterAdmin() {
+            return localStorage.getItem("nhmp_session_v25") === "admin" || (activeLoggedUser && activeLoggedUser.role === "admin");
+        }
+
+        function saveDevices() {
+            localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(registeredDevices));
+            localStorage.setItem("nhmp_sync_trigger_v25", Date.now().toString());
+        }
+
+        function saveStaffAccounts() {
+            localStorage.setItem(STAFF_ACCOUNTS_KEY, JSON.stringify(staffAccounts));
+            localStorage.setItem("nhmp_sync_trigger_v25", Date.now().toString());
+        }
+
+        function checkDeviceAuthorization() {
+            const session = localStorage.getItem("nhmp_session_v25");
+            if (session === "admin" || session === "approved_staff") {
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('main-app-wrapper').classList.remove('hidden');
+                initApp();
+                applyMasterAdminSecurityUI();
+                return;
+            }
+
+            let dev = registeredDevices.find(d => d.id === MY_DEVICE_ID);
+            const alertBox = document.getElementById('device-status-alert');
+            const alertTitle = document.getElementById('device-status-title');
+            const alertDesc = document.getElementById('device-status-desc');
+
+            if (!dev) {
+                registeredDevices.push({
+                    id: MY_DEVICE_ID,
+                    name: getDeviceModelName(),
+                    status: "pending",
+                    role: "staff",
+                    lastLogin: new Date().toLocaleString()
+                });
+                saveDevices();
+                dev = registeredDevices[registeredDevices.length - 1];
+            }
+
+            if (dev.status === "blocked") {
+                alertBox.classList.remove('hidden', 'bg-slate-950', 'border-amber-500/50');
+                alertBox.classList.add('bg-rose-950/80', 'border-rose-600', 'text-rose-200');
+                alertTitle.innerHTML = `<i class="fa-solid fa-ban"></i> <span>Device Blocked (Access Denied)</span>`;
+                alertDesc.innerHTML = `This device has been blocked by the Administrator. Please contact Malik Husnain Nazir for assistance. (Device ID: <span class="font-mono font-bold">${MY_DEVICE_ID}</span>)`;
+                document.getElementById('login-form').style.display = 'none';
+            } else if (dev.status === "pending") {
+                alertBox.classList.remove('hidden', 'bg-rose-950/80', 'border-rose-600');
+                alertBox.classList.add('bg-slate-900', 'border-amber-500/50', 'text-amber-200');
+                alertTitle.innerHTML = `<i class="fa-solid fa-clock"></i> <span>Approval Pending</span>`;
+                alertDesc.innerHTML = `This device is waiting for Administrator approval. (Device ID: <span class="font-mono font-bold">${MY_DEVICE_ID}</span>)`;
+            } else if (dev.status === "approved") {
+                alertBox.classList.add('hidden');
+            }
+        }
+
+        window.togglePasswordVisibility = function() {
+            const pwdInput = document.getElementById('login-password');
+            const icon = document.getElementById('pwd-eye-icon');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                pwdInput.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        };
+
+        window.handleLoginSubmit = function(e) {
+            e.preventDefault();
+            const devName = document.getElementById('login-device-name').value.trim();
+            const userId = document.getElementById('login-userid').value.trim();
+            const pwd = document.getElementById('login-password').value.trim();
+
+            let dev = registeredDevices.find(d => d.id === MY_DEVICE_ID);
+            if (dev) {
+                dev.name = devName;
+                dev.lastLogin = new Date().toLocaleString();
+            }
+
+            if (userId === masterAdminCreds.adminId && pwd === masterAdminCreds.adminPwd) {
+                if (dev) {
+                    dev.status = "approved";
+                    dev.role = "admin";
+                }
+                saveDevices();
+                activeLoggedUser = { name: "Malik Husnain Nazir (Master Admin)", role: "admin", loginId: masterAdminCreds.adminId, beatTitle: beatHeaderInfo.beatTitle };
+                localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(activeLoggedUser));
+                localStorage.setItem("nhmp_session_v25", "admin");
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('main-app-wrapper').classList.remove('hidden');
+                initApp();
+                applyMasterAdminSecurityUI();
+                showToast("Welcome Master Admin Malik Husnain Nazir!");
+                return;
+            }
+
+            // Check against custom created staff accounts
+            const foundStaff = staffAccounts.find(s => s.loginId === userId && s.pwd === pwd);
+            if (foundStaff) {
+                if (dev && dev.status === "blocked") {
+                    showToast("This device is currently blocked!", true);
+                    checkDeviceAuthorization();
+                    return;
+                }
+                if (dev && dev.status === "approved") {
+                    activeLoggedUser = { name: foundStaff.name, role: "staff", loginId: foundStaff.loginId, beatTitle: foundStaff.beatTitle || beatHeaderInfo.beatTitle };
+                    localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(activeLoggedUser));
+                    localStorage.setItem("nhmp_session_v25", "approved_staff");
+                    document.getElementById('auth-screen').classList.add('hidden');
+                    document.getElementById('main-app-wrapper').classList.remove('hidden');
+                    initApp();
+                    applyMasterAdminSecurityUI();
+                    showToast(`Successfully logged in as ${foundStaff.name}!`);
+                    return;
+                }
+                if (dev) {
+                    dev.status = "pending";
+                    dev.role = "staff";
+                }
+                saveDevices();
+                showToast("Login request submitted, waiting for admin approval!", true);
+                checkDeviceAuthorization();
+                return;
+            }
+
+            showToast("Invalid Login ID or Password!", true);
+        };
+
+        window.handleLogout = function() {
+            localStorage.removeItem("nhmp_session_v25");
+            localStorage.removeItem(ACTIVE_USER_KEY);
+            activeLoggedUser = null;
+            document.getElementById('main-app-wrapper').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+            showToast("Successfully logged out.");
+        };
+
+        window.updateMasterAdminCredentials = function() {
+            if (!isMasterAdmin()) return;
+            const newId = document.getElementById('admin-set-master-id').value.trim();
+            const newPwd = document.getElementById('admin-set-master-pwd').value.trim();
+            if (!newId || !newPwd) {
+                showToast("Please enter valid Login ID and Password", true);
+                return;
+            }
+            masterAdminCreds.adminId = newId;
+            masterAdminCreds.adminPwd = newPwd;
+            localStorage.setItem(MASTER_ADMIN_KEY, JSON.stringify(masterAdminCreds));
+            showToast("Master Admin credentials updated successfully!");
+        };
+
+        function applyMasterAdminSecurityUI() {
+            const adminMode = isMasterAdmin();
+            const editLockBtn = document.getElementById('edit-lock-btn');
+            const devicesBtn = document.getElementById('nav-btn-devices');
+            const backupBtn = document.getElementById('nav-btn-backup');
+            const contactAddBtn = document.getElementById('contact-add-btn-modal');
+            const sopSectionWrapper = document.getElementById('sop-section-wrapper');
+
+            if (adminMode) {
+                if (editLockBtn) editLockBtn.style.display = 'flex';
+                if (devicesBtn) devicesBtn.style.display = 'flex';
+                if (backupBtn) backupBtn.style.display = 'flex';
+                if (contactAddBtn) contactAddBtn.style.display = 'flex';
+                if (sopSectionWrapper) sopSectionWrapper.style.display = 'block';
+            } else {
+                if (editLockBtn) editLockBtn.style.display = 'none';
+                if (devicesBtn) devicesBtn.style.display = 'none';
+                if (backupBtn) backupBtn.style.display = 'none';
+                if (contactAddBtn) contactAddBtn.style.display = 'none';
+                if (sopSectionWrapper) sopSectionWrapper.style.display = 'none';
+            }
+
+            // Always retain Malik Husnain Nazir regards & contact in the header
+            const nameDisplay = document.getElementById('header-officer-name-display');
+            if (nameDisplay) nameDisplay.innerText = "Malik Husnain Nazir (A-2511)";
+            
+            const phoneEl = document.getElementById('header-officer-phone');
+            if (phoneEl) {
+                phoneEl.href = "tel:03167810582";
+                phoneEl.innerHTML = `<i class="fa-solid fa-phone text-[10px] mr-1"></i>03167810582`;
+            }
+
+            const roleDisplay = document.getElementById('header-logged-user-role');
+            const beatTitleEl = document.getElementById('header-beat-title');
+
+            if (adminMode) {
+                if (roleDisplay) roleDisplay.innerText = 'Maintenance & Security Control';
+                if (beatTitleEl) beatTitleEl.innerText = beatHeaderInfo.beatTitle;
+            } else if (activeLoggedUser) {
+                if (beatTitleEl && activeLoggedUser.beatTitle) {
+                    beatTitleEl.innerText = activeLoggedUser.beatTitle;
+                }
+                if (roleDisplay && activeLoggedUser.name) {
+                    roleDisplay.innerText = `${activeLoggedUser.name}`;
+                }
+            }
+        }
+
+        window.openAdminDevicesModal = function() {
+            if (!isMasterAdmin()) {
+                showToast("Access Restricted: Master Admin Login Required", true);
+                return;
+            }
+            document.getElementById('admin-set-master-id').value = masterAdminCreds.adminId;
+            document.getElementById('admin-set-master-pwd').value = masterAdminCreds.adminPwd;
+            renderStaffAccountsList();
+            renderDevicesList();
+            document.getElementById('admin-devices-modal').classList.remove('hidden');
+        };
+
+        window.closeAdminDevicesModal = function() {
+            document.getElementById('admin-devices-modal').classList.add('hidden');
+        };
+
+        window.renderStaffAccountsList = function() {
+            const listEl = document.getElementById('staff-accounts-list');
+            if (!listEl) return;
+
+            if (staffAccounts.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-2">No custom staff accounts created yet. Click 'Add New Staff Account'.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = staffAccounts.map(s => `
+                <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl flex items-center justify-between text-xs">
+                    <div>
+                        <span class="font-black text-white block">${s.name} <span class="text-[10px] text-amber-400 font-normal">(${s.beatTitle || 'Beat MT'})</span></span>
+                        <span class="font-mono text-[10px] text-slate-400">ID: ${s.loginId} &bull; Pass: ${s.pwd}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openEditStaffAccountModal('${s.id}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteStaffAccount('${s.id}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-rose-400 rounded-lg text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.openAddStaffAccountModal = function() {
+            document.getElementById('staff-edit-id').value = '';
+            document.getElementById('staff-fullname').value = '';
+            document.getElementById('staff-beattitle').value = '';
+            document.getElementById('staff-login-id').value = '';
+            document.getElementById('staff-login-pwd').value = '';
+            document.getElementById('staff-modal-title').innerHTML = `<i class="fa-solid fa-user-gear text-amber-400 mr-2"></i> Create Staff Account`;
+            document.getElementById('staff-account-form-modal').classList.remove('hidden');
+        };
+
+        window.openEditStaffAccountModal = function(id) {
+            const s = staffAccounts.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('staff-edit-id').value = s.id;
+            document.getElementById('staff-fullname').value = s.name;
+            document.getElementById('staff-beattitle').value = s.beatTitle || '';
+            document.getElementById('staff-login-id').value = s.loginId;
+            document.getElementById('staff-login-pwd').value = s.pwd;
+            document.getElementById('staff-modal-title').innerHTML = `<i class="fa-solid fa-user-gear text-amber-400 mr-2"></i> Edit Staff Account`;
+            document.getElementById('staff-account-form-modal').classList.remove('hidden');
+        };
+
+        window.closeStaffAccountFormModal = function() {
+            document.getElementById('staff-account-form-modal').classList.add('hidden');
+        };
+
+        window.handleStaffAccountSubmit = function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('staff-edit-id').value;
+            const name = document.getElementById('staff-fullname').value.trim();
+            const beatTitle = document.getElementById('staff-beattitle').value.trim();
+            const loginId = document.getElementById('staff-login-id').value.trim();
+            const pwd = document.getElementById('staff-login-pwd').value.trim();
+
+            if (editId) {
+                const s = staffAccounts.find(x => x.id === editId);
+                if (s) { s.name = name; s.beatTitle = beatTitle; s.loginId = loginId; s.pwd = pwd; }
+            } else {
+                staffAccounts.push({ id: 'staff_' + Date.now(), name, beatTitle, loginId, pwd });
+            }
+
+            saveStaffAccounts();
+            renderStaffAccountsList();
+            closeStaffAccountFormModal();
+            showToast("Staff account saved successfully!");
+        };
+
+        window.deleteStaffAccount = function(id) {
+            staffAccounts = staffAccounts.filter(x => x.id !== id);
+            saveStaffAccounts();
+            renderStaffAccountsList();
+            showToast("Staff account deleted.");
+        };
+
+        window.renderDevicesList = function() {
+            const listEl = document.getElementById('registered-devices-list');
+            document.getElementById('total-devices-count').innerText = `${registeredDevices.length} Devices`;
+            
+            listEl.innerHTML = registeredDevices.map(d => {
+                let badge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-950 text-amber-400 border border-amber-500/40">Approved</span>`;
+                if (d.status === 'pending') badge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-950 text-yellow-400 border border-yellow-500/40">Pending</span>`;
+                if (d.status === 'blocked') badge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-950 text-rose-400 border border-rose-500/40">Blocked</span>`;
+
+                return `
+                    <div class="bg-slate-950 border border-slate-800 p-3 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-black text-white">${d.name}</span>
+                                ${badge}
+                            </div>
+                            <span class="font-mono text-[10px] text-amber-300 block mt-0.5">ID: ${d.id} &bull; Last: ${d.lastLogin || 'N/A'}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button onclick="setDeviceStatus('${d.id}', 'approved')" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg font-bold text-[10px]">Allow</button>
+                            <button onclick="setDeviceStatus('${d.id}', 'blocked')" class="px-2.5 py-1 bg-rose-700 hover:bg-rose-600 text-white rounded-lg font-bold text-[10px]">Block</button>
+                            ${d.id !== MY_DEVICE_ID ? `<button onclick="removeDevice('${d.id}')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-rose-400 rounded-lg"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.setDeviceStatus = function(id, status) {
+            const dev = registeredDevices.find(d => d.id === id);
+            if (dev) {
+                dev.status = status;
+                saveDevices();
+                renderDevicesList();
+                showToast(`Device status updated to ${status}`);
+            }
+        };
+
+        window.removeDevice = function(id) {
+            registeredDevices = registeredDevices.filter(d => d.id !== id);
+            saveDevices();
+            renderDevicesList();
+            showToast("Device removed successfully.");
+        };
+
+        // MT Contacts Management
+        window.openContactsModal = function() {
+            renderContacts();
+            document.getElementById('contacts-modal').classList.remove('hidden');
+        };
+
+        window.closeContactsModal = function() {
+            document.getElementById('contacts-modal').classList.add('hidden');
+        };
+
+        window.renderContacts = function() {
+            const mtoGrid = document.getElementById('mto-contacts-grid');
+            const mechGrid = document.getElementById('mechanics-contacts-grid');
+            if (!mtoGrid || !mechGrid) return;
+
+            const mtos = contactsData.filter(c => c.category === 'mto');
+            const mechs = contactsData.filter(c => c.category === 'mechanic');
+
+            mtoGrid.innerHTML = mtos.map(c => renderContactCard(c, 'mto')).join('');
+            mechGrid.innerHTML = mechs.map(c => renderContactCard(c, 'mechanic')).join('');
+        };
+
+        function renderContactCard(c, type) {
+            const iconClass = type === 'mechanic' ? 'fa-solid fa-wrench' : 'fa-solid fa-user-shield';
+            const adminMode = isMasterAdmin();
+            const photoHtml = c.photo ? 
+                `<img src="${c.photo}" alt="${c.name}" class="w-14 h-14 rounded-2xl object-cover border-2 border-amber-400 shadow-md">` :
+                `<div class="w-14 h-14 rounded-2xl bg-slate-950 border-2 border-amber-500/40 flex items-center justify-center text-amber-400 text-xl font-bold shadow-md"><i class="${iconClass}"></i></div>`;
+
+            return `
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl flex items-center gap-3.5 shadow-lg relative group hover:border-amber-500/50 transition">
+                    ${photoHtml}
+                    <div class="flex-1 min-w-0">
+                        <span class="text-[10px] font-black text-amber-400 uppercase tracking-widest block truncate">${c.designation}</span>
+                        <h4 class="text-sm font-extrabold text-white truncate mt-0.5">${c.name}</h4>
+                        <div class="flex items-center gap-2 mt-1">
+                            <a href="tel:${c.phone}" class="text-xs text-slate-300 hover:text-amber-300 font-bold flex items-center gap-1.5 z-20 relative">
+                                <i class="fa-solid fa-phone text-[10px] text-amber-400"></i>${c.phone}
+                            </a>
+                            <a href="tel:${c.phone}" title="Direct Call" class="w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500 hover:text-slate-950 text-amber-400 flex items-center justify-center text-xs transition shadow-sm border border-amber-500/40 z-20 relative">
+                                <i class="fa-solid fa-phone-volume"></i>
+                            </a>
+                        </div>
+                    </div>
+                    ${adminMode ? `
+                    <div class="absolute top-3 right-3 flex items-center gap-1 opacity-80 group-hover:opacity-100 transition z-20">
+                        <button onclick="openEditContactModal('${c.id}')" title="Edit Contact" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 flex items-center justify-center text-xs border border-slate-800"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteContact('${c.id}')" title="Delete Contact" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-400 flex items-center justify-center text-xs border border-slate-800"><i class="fa-solid fa-trash"></i></button>
+                    </div>` : ''}
+                </div>
+            `;
+        }
+
+        window.openAddContactModal = function() {
+            if (!isMasterAdmin()) return;
+            document.getElementById('contact-edit-id').value = '';
+            document.getElementById('contact-category').value = 'mto';
+            document.getElementById('contact-desig').value = '';
+            document.getElementById('contact-name').value = '';
+            document.getElementById('contact-phone').value = '';
+            document.getElementById('contact-photo-file').value = '';
+            document.getElementById('contact-photo-url').value = '';
+            document.getElementById('contact-modal-title').innerHTML = `<i class="fa-solid fa-address-card text-amber-400 mr-2"></i> Add New Contact`;
+            document.getElementById('contact-modal').classList.remove('hidden');
+        };
+
+        window.openEditContactModal = function(id) {
+            if (!isMasterAdmin()) return;
+            const c = contactsData.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('contact-edit-id').value = c.id;
+            document.getElementById('contact-category').value = c.category;
+            document.getElementById('contact-desig').value = c.designation;
+            document.getElementById('contact-name').value = c.name;
+            document.getElementById('contact-phone').value = c.phone;
+            document.getElementById('contact-photo-file').value = '';
+            document.getElementById('contact-photo-url').value = c.photo || '';
+            document.getElementById('contact-modal-title').innerHTML = `<i class="fa-solid fa-address-card text-amber-400 mr-2"></i> Edit Contact`;
+            document.getElementById('contact-modal').classList.remove('hidden');
+        };
+
+        window.closeContactModal = function() {
+            document.getElementById('contact-modal').classList.add('hidden');
+        };
+
+        window.handleContactPhotoUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImage(file, 400, 400, 0.7, function(base64) {
+                document.getElementById('contact-photo-url').value = base64;
+            });
+        };
+
+        window.handleContactFormSubmit = function(e) {
+            e.preventDefault();
+            if (!isMasterAdmin()) return;
+            const editId = document.getElementById('contact-edit-id').value;
+            const category = document.getElementById('contact-category').value;
+            const designation = document.getElementById('contact-desig').value.trim();
+            const name = document.getElementById('contact-name').value.trim();
+            const phone = document.getElementById('contact-phone').value.trim();
+            const photo = document.getElementById('contact-photo-url').value.trim();
+
+            if (editId) {
+                const c = contactsData.find(x => x.id === editId);
+                if (c) { c.category = category; c.designation = designation; c.name = name; c.phone = phone; c.photo = photo; }
+            } else {
+                contactsData.push({ id: 'contact_' + Date.now(), category, designation, name, phone, photo });
+            }
+
+            saveContacts();
+            renderContacts();
+            closeContactModal();
+            showToast("Contact saved successfully!");
+        };
+
+        window.deleteContact = function(id) {
+            if (!isMasterAdmin()) return;
+            contactsData = contactsData.filter(x => x.id !== id);
+            saveContacts();
+            renderContacts();
+            showToast("Contact deleted.");
+        };
+
+        // REPAIR & MAINTENANCE MANAGEMENT WITH MULTIPLE PHOTOS & COMPRESSION
+        window.openRepairModal = function() {
+            renderRepairLogs();
+            document.getElementById('repair-modal').classList.remove('hidden');
+        };
+
+        window.closeRepairModal = function() {
+            document.getElementById('repair-modal').classList.add('hidden');
+        };
+
+        window.renderRepairLogs = function() {
+            const tbody = document.getElementById('repair-records-tbody');
+            const totalCostEl = document.getElementById('total-repair-cost-display');
+            if (!tbody) return;
+
+            let totalAccumulatedCost = 0;
+
+            if (repairLogsData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-500 text-xs">No repair or maintenance records found. Click 'Add Repair Record' to create one.</td></tr>`;
+                if (totalCostEl) totalCostEl.innerText = "PKR 0";
+                return;
+            }
+
+            tbody.innerHTML = repairLogsData.map((r, idx) => {
+                totalAccumulatedCost += Number(r.cost) || 0;
+                let photosHtml = `<span class="text-slate-500 text-[10px]">No Photos</span>`;
+                if (r.photos && r.photos.length > 0) {
+                    const firstPhoto = r.photos[0];
+                    const count = r.photos.length;
+                    photosHtml = `
+                        <div class="flex items-center gap-1.5 cursor-pointer group" onclick="openPhotoGalleryModal(${idx})">
+                            <img src="${firstPhoto}" class="w-10 h-10 rounded-lg object-cover border border-amber-500/50 group-hover:scale-105 transition">
+                            ${count > 1 ? `<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] font-bold text-amber-400">+${count - 1}</span>` : ''}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-950/60 transition">
+                        <td class="p-3 font-black text-white">${r.vehicleId}</td>
+                        <td class="p-3 text-slate-300">${r.date}</td>
+                        <td class="p-3 font-bold text-amber-300">${r.workshop}</td>
+                        <td class="p-3 text-slate-200 max-w-xs truncate" title="${r.details}">${r.details}</td>
+                        <td class="p-3 font-black text-emerald-400">PKR ${Number(r.cost).toLocaleString()}</td>
+                        <td class="p-3">${photosHtml}</td>
+                        <td class="p-3 text-right space-x-1">
+                            <button onclick="openEditRepairRecordModal('${r.id}')" title="Edit" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 inline-flex items-center justify-center"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                            <button onclick="deleteRepairRecord('${r.id}')" title="Delete" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-400 inline-flex items-center justify-center"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (totalCostEl) totalCostEl.innerText = `PKR ${totalAccumulatedCost.toLocaleString()}`;
+        };
+
+        window.openAddRepairRecordModal = function() {
+            document.getElementById('repair-edit-id').value = '';
+            document.getElementById('repair-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('repair-cost').value = '';
+            document.getElementById('repair-workshop').value = '';
+            document.getElementById('repair-details').value = '';
+            document.getElementById('repair-photo-files').value = '';
+            tempRepairPhotos = [];
+            document.getElementById('repair-photos-preview-container').innerHTML = '';
+            document.getElementById('repair-form-modal-title').innerHTML = `<i class="fa-solid fa-screwdriver-wrench text-amber-400 mr-2"></i> Add Repair Record`;
+
+            const vehSelect = document.getElementById('repair-veh-id');
+            vehSelect.innerHTML = fleetData.map(v => `<option value="${v.id}">${v.id} - ${v.callSign || ''}</option>`).join('');
+
+            document.getElementById('repair-form-modal').classList.remove('hidden');
+        };
+
+        window.openEditRepairRecordModal = function(id) {
+            const r = repairLogsData.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('repair-edit-id').value = r.id;
+            document.getElementById('repair-date').value = r.date;
+            document.getElementById('repair-cost').value = r.cost;
+            document.getElementById('repair-workshop').value = r.workshop;
+            document.getElementById('repair-details').value = r.details;
+            tempRepairPhotos = [...(r.photos || [])];
+
+            const vehSelect = document.getElementById('repair-veh-id');
+            vehSelect.innerHTML = fleetData.map(v => `<option value="${v.id}" ${v.id === r.vehicleId ? 'selected' : ''}>${v.id} - ${v.callSign || ''}</option>`).join('');
+
+            renderRepairPhotosPreview();
+            document.getElementById('repair-form-modal-title').innerHTML = `<i class="fa-solid fa-screwdriver-wrench text-amber-400 mr-2"></i> Edit Repair Record`;
+            document.getElementById('repair-form-modal').classList.remove('hidden');
+        };
+
+        window.closeRepairFormModal = function() {
+            document.getElementById('repair-form-modal').classList.add('hidden');
+        };
+
+        function compressImage(file, maxWidth, maxHeight, quality, callback) {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = function(event) {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > maxWidth) {
+                            height *= maxWidth / width;
+                            width = maxWidth;
+                        }
+                    } else {
+                        if (height > maxHeight) {
+                            width *= maxHeight / height;
+                            height = maxHeight;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                    callback(compressedDataUrl);
+                };
+            };
+        }
+
+        window.handleRepairPhotosUpload = function(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+
+            Array.from(files).forEach(file => {
+                compressImage(file, 800, 800, 0.75, function(compressedBase64) {
+                    tempRepairPhotos.push(compressedBase64);
+                    renderRepairPhotosPreview();
+                });
+            });
+        };
+
+        function renderRepairPhotosPreview() {
+            const container = document.getElementById('repair-photos-preview-container');
+            container.innerHTML = tempRepairPhotos.map((p, idx) => `
+                <div class="relative group">
+                    <img src="${p}" class="w-14 h-14 rounded-xl object-cover border border-amber-500">
+                    <button type="button" onclick="removeTempRepairPhoto(${idx})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-[10px] font-bold shadow">&times;</button>
+                </div>
+            `).join('');
+        }
+
+        window.removeTempRepairPhoto = function(idx) {
+            tempRepairPhotos.splice(idx, 1);
+            renderRepairPhotosPreview();
+        };
+
+        window.handleRepairFormSubmit = function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('repair-edit-id').value;
+            const vehicleId = document.getElementById('repair-veh-id').value;
+            const date = document.getElementById('repair-date').value;
+            const cost = parseFloat(document.getElementById('repair-cost').value) || 0;
+            const workshop = document.getElementById('repair-workshop').value.trim();
+            const details = document.getElementById('repair-details').value.trim();
+
+            if (editId) {
+                const r = repairLogsData.find(x => x.id === editId);
+                if (r) {
+                    r.vehicleId = vehicleId;
+                    r.date = date;
+                    r.cost = cost;
+                    r.workshop = workshop;
+                    r.details = details;
+                    r.photos = [...tempRepairPhotos];
+                }
+            } else {
+                repairLogsData.unshift({
+                    id: 'repair_' + Date.now(),
+                    vehicleId, date, cost, workshop, details,
+                    photos: [...tempRepairPhotos]
+                });
+            }
+
+            saveRepairLogs();
+            renderRepairLogs();
+            closeRepairFormModal();
+            showToast("Repair record saved successfully!");
+        };
+
+        window.deleteRepairRecord = function(id) {
+            repairLogsData = repairLogsData.filter(x => x.id !== id);
+            saveRepairLogs();
+            renderRepairLogs();
+            showToast("Repair record deleted successfully.");
+        };
+
+        window.openPhotoGalleryModal = function(recordIdx) {
+            const r = repairLogsData[recordIdx];
+            if (!r || !r.photos || r.photos.length === 0) return;
+            openPhotoViewer(r.photos[0]);
+        };
+
+        window.openPhotoViewer = function(imgSrc) {
+            document.getElementById('photo-viewer-img').src = imgSrc;
+            document.getElementById('photo-viewer-modal').classList.remove('hidden');
+        };
+
+        window.closePhotoViewer = function() {
+            document.getElementById('photo-viewer-modal').classList.add('hidden');
+        };
+
+        // FUEL REPORT MODAL
+        window.openFuelModal = function() {
+            renderFuelReportTable();
+            document.getElementById('fuel-modal').classList.remove('hidden');
+        };
+        window.closeFuelModal = function() {
+            document.getElementById('fuel-modal').classList.add('hidden');
+        };
+
+        window.toggleSection = function(sectionKey) {
+            const content = document.getElementById(`${sectionKey}-collapse-content`);
+            const chevron = document.getElementById(`${sectionKey}-chevron`);
+            content.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        };
+
+        window.saveSops = function() {
+            if (!isMasterAdmin()) {
+                showToast("Access Restricted: Master Admin Login Required for SOPs", true);
+                loadSopInputs();
+                return;
+            }
+            if (!isEditingUnlocked) {
+                requireEditPermission(() => { saveSops(); });
+                loadSopInputs();
+                return;
+            }
+            sops.dieselOil = parseInt(document.getElementById('sop-diesel-oil').value) || 2000;
+            sops.petrolOil = parseInt(document.getElementById('sop-petrol-oil').value) || 4000;
+            sops.dieselFilter = parseInt(document.getElementById('sop-diesel-filter').value) || 10000;
+            sops.petrolFilter = parseInt(document.getElementById('sop-petrol-filter').value) || 12000;
+            sops.gearOil = parseInt(document.getElementById('sop-gear-oil').value) || 50000;
+            sops.sparkPlug = parseInt(document.getElementById('sop-spark-plug').value) || 30000;
+            sops.discPad = parseInt(document.getElementById('sop-disc-pad').value) || 30000;
+            sops.tyre = parseInt(document.getElementById('sop-tyre').value) || 40000;
+            sops.batPetrol = parseInt(document.getElementById('sop-bat-petrol').value) || 9;
+            sops.batMc = parseInt(document.getElementById('sop-bat-mc').value) || 12;
+            sops.bat4388 = parseInt(document.getElementById('sop-bat-4388').value) || 12;
+            sops.batDiesel = parseInt(document.getElementById('sop-bat-diesel').value) || 6;
+            sops.genService = parseInt(document.getElementById('sop-gen-service').value) || 100;
+
+            localStorage.setItem(SOP_STORAGE_KEY, JSON.stringify(sops));
+            localStorage.setItem("nhmp_sync_trigger_v25", Date.now().toString());
+            renderVehicles();
+            showToast("SOP intervals updated successfully!");
+        };
+
+        window.resetSopsToDefault = function(e) {
+            e.stopPropagation();
+            if (!isMasterAdmin()) {
+                showToast("Access Restricted: Master Admin Login Required", true);
+                return;
+            }
+            if (!isEditingUnlocked) {
+                requireEditPermission(() => { resetSopsToDefault(e); });
+                return;
+            }
+            sops = {...DEFAULT_SOPS};
+            localStorage.setItem(SOP_STORAGE_KEY, JSON.stringify(sops));
+            localStorage.setItem("nhmp_sync_trigger_v25", Date.now().toString());
+            loadSopInputs();
+            renderVehicles();
+            showToast("SOP intervals reset to default values.");
+        };
+
+        function loadSopInputs() {
+            document.getElementById('sop-diesel-oil').value = sops.dieselOil;
+            document.getElementById('sop-petrol-oil').value = sops.petrolOil;
+            document.getElementById('sop-diesel-filter').value = sops.dieselFilter;
+            document.getElementById('sop-petrol-filter').value = sops.petrolFilter;
+            document.getElementById('sop-gear-oil').value = sops.gearOil;
+            document.getElementById('sop-spark-plug').value = sops.sparkPlug;
+            document.getElementById('sop-disc-pad').value = sops.discPad;
+            document.getElementById('sop-tyre').value = sops.tyre;
+            document.getElementById('sop-bat-petrol').value = sops.batPetrol;
+            document.getElementById('sop-bat-mc').value = sops.batMc;
+            document.getElementById('sop-bat-4388').value = sops.bat4388;
+            document.getElementById('sop-bat-diesel').value = sops.batDiesel;
+            if (document.getElementById('sop-gen-service')) {
+                document.getElementById('sop-gen-service').value = sops.genService || 100;
+            }
+        }
+
+        function requireEditPermission(callbackAction = null) {
+            if (isEditingUnlocked) {
+                if (typeof callbackAction === 'function') callbackAction();
+                return true;
+            }
+            pendingEditAction = callbackAction;
+            document.getElementById('edit-unlock-password-input').value = '';
+            document.getElementById('edit-unlock-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('edit-unlock-password-input').focus(), 100);
+            return false;
+        }
+
+        window.closeEditUnlockModal = function() {
+            document.getElementById('edit-unlock-modal').classList.add('hidden');
+            pendingEditAction = null;
+        };
+
+        window.submitEditUnlock = function(e) {
+            e.preventDefault();
+            const enteredPwd = document.getElementById('edit-unlock-password-input').value.trim();
+            if (enteredPwd === appCredentials.editPwd || enteredPwd === masterAdminCreds.adminPwd) {
+                isEditingUnlocked = true;
+                const actionToRun = pendingEditAction;
+                closeEditUnlockModal();
+                showToast("SOP unlocked! You can now modify SOP settings.");
+                if (typeof actionToRun === 'function') actionToRun();
+            } else {
+                showToast("Incorrect master password!", true);
+            }
+        };
+
+        window.openEditBeatInfoModal = function() {
+            if (!isMasterAdmin()) {
+                showToast("Access Restricted: Master Admin Login Required", true);
+                return;
+            }
+            document.getElementById('input-beat-title').value = beatHeaderInfo.beatTitle;
+            document.getElementById('input-officer-name').value = beatHeaderInfo.officerName;
+            document.getElementById('input-officer-phone').value = beatHeaderInfo.officerPhone;
+            document.getElementById('input-beat-master-pwd').value = '';
+            document.getElementById('edit-beat-modal').classList.remove('hidden');
+        };
+
+        window.closeEditBeatModal = function() {
+            document.getElementById('edit-beat-modal').classList.add('hidden');
+        };
+
+        window.saveBeatInfoChanges = function(e) {
+            e.preventDefault();
+            const enteredPwd = document.getElementById('input-beat-master-pwd').value.trim();
+            if (enteredPwd !== appCredentials.editPwd && enteredPwd !== masterAdminCreds.adminPwd) {
+                showToast("Incorrect Master Password!", true);
+                return;
+            }
+            beatHeaderInfo.beatTitle = document.getElementById('input-beat-title').value.trim();
+            beatHeaderInfo.officerName = document.getElementById('input-officer-name').value.trim();
+            beatHeaderInfo.officerPhone = document.getElementById('input-officer-phone').value.trim();
+
+            localStorage.setItem(BEAT_INFO_STORAGE_KEY, JSON.stringify(beatHeaderInfo));
+            localStorage.setItem("nhmp_sync_trigger_v25", Date.now().toString());
+            applyBeatHeaderInfo();
+            closeEditBeatModal();
+            showToast("Header information updated successfully!");
+        };
+
+        function applyBeatHeaderInfo() {
+            document.getElementById('header-beat-title').innerText = beatHeaderInfo.beatTitle;
+            const phoneEl = document.getElementById('header-officer-phone');
+            phoneEl.href = `tel:${beatHeaderInfo.officerPhone}`;
+            phoneEl.innerHTML = `<i class="fa-solid fa-phone text-[10px] mr-1"></i>${beatHeaderInfo.officerPhone}`;
+            document.title = `${beatHeaderInfo.beatTitle} - NHMP Fleet Tracker`;
+        }
+
+        window.setFilter = function(filter) {
+            activeFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-900 text-slate-400 border border-slate-800 hover:text-white";
+            });
+            const activeEl = document.getElementById(`filter-${filter}`);
+            if (activeEl) activeEl.className = "filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-amber-400 text-slate-950 shadow-md";
+            renderVehicles();
+        };
+
+        function getMeterUnit(v) { return v.isGenerator ? 'HRS' : 'KM'; }
+        function isDieselVehicleUnit(v) { return v.isDiesel || v.id === 'IDP-3998' || v.id === 'IDP-4024' || v.id === 'IDP-4388'; }
+        function getOilSop(v) {
+            if (v.isGenerator) return sops.genService || 100;
+            if (v.isMoto || v.id === 'IDP-4361') return 1000;
+            return isDieselVehicleUnit(v) ? sops.dieselOil : sops.petrolOil;
+        }
+        function getAirSop(v) { return v.isGenerator ? sops.genService || 100 : (isDieselVehicleUnit(v) ? sops.dieselFilter : sops.petrolFilter); }
+        function getFuelSop(v) { return v.isGenerator ? sops.genService || 100 : sops.dieselFilter; }
+
+        function getComponentStatus(current, last, limit) {
+            if (last === undefined || last === null) return { status: 'ok', text: 'N/A', diff: 0, pct: 0 };
+            const diff = Math.max(0, current - last);
+            const remaining = limit - diff;
+            const pct = Math.min(100, Math.max(0, Math.round((diff / limit) * 100)));
+
+            if (pct >= 95 || remaining <= 0) {
+                return { status: 'red', text: `Overdue (${remaining <= 0 ? Math.abs(remaining).toLocaleString() + ' over' : remaining.toLocaleString() + ' left'})`, diff: diff, pct: pct };
+            } else if (pct >= 75) {
+                return { status: 'yellow', text: `Due Soon (${remaining.toLocaleString()} left)`, diff: diff, pct: pct };
+            } else {
+                return { status: 'green', text: `${remaining.toLocaleString()} left`, diff: diff, pct: pct };
+            }
+        }
+
+        function getBatteryStatus(v) {
+            if (!v.batteryDate || v.batteryDate === 'N/A') return { status: 'ok', text: 'N/A', pct: 0 };
+            let monthsLimit = sops.batPetrol;
+            if (v.id === 'IDP-4388') monthsLimit = sops.bat4388;
+            else if (v.isMoto || v.id === 'IDP-4361') monthsLimit = sops.batMc;
+            else if (isDieselVehicleUnit(v)) monthsLimit = sops.batDiesel;
+
+            const prevDate = new Date(v.batteryDate);
+            if (isNaN(prevDate.getTime())) return { status: 'ok', text: v.batteryDate, pct: 0 };
+
+            const dueDate = new Date(prevDate);
+            dueDate.setMonth(dueDate.getMonth() + monthsLimit);
+
+            const now = new Date();
+            const totalDuration = dueDate - prevDate;
+            const elapsed = now - prevDate;
+            const pct = totalDuration > 0 ? Math.min(100, Math.max(0, Math.round((elapsed / totalDuration) * 100))) : 100;
+
+            const diffTime = dueDate - now;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const dueStr = dueDate.toISOString().split('T')[0];
+
+            if (diffDays < 0 || pct >= 95) {
+                return { status: 'red', text: `Expired / Critical (${dueStr})`, pct: pct };
+            }
+            if (pct >= 75) {
+                return { status: 'yellow', text: `Due in ${diffDays}d (${dueStr})`, pct: pct };
+            }
+            return { status: 'green', text: `Valid until ${dueStr}`, pct: pct };
+        }
+
+        function getBadgeStyle(status) {
+            if (status === 'red') return 'text-rose-400 font-bold bg-rose-950/80 border border-rose-900 px-2 py-0.5 rounded';
+            if (status === 'yellow') return 'text-yellow-400 font-semibold bg-yellow-950/80 border border-yellow-900 px-2 py-0.5 rounded';
+            return 'text-emerald-400 bg-slate-950 border border-slate-800 px-2 py-0.5 rounded';
+        }
+
+        function renderMetricTile(iconClass, label, metricObj) {
+            if (!metricObj) return '';
+            let barColor = 'bg-emerald-400';
+            if (metricObj.status === 'red') barColor = 'bg-rose-500';
+            else if (metricObj.status === 'yellow') barColor = 'bg-yellow-400';
+            const showBar = metricObj.text !== 'N/A';
+
+            return `
+                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
+                    <div class="flex justify-between items-center gap-1">
+                        <span class="text-slate-400 text-[11px] truncate"><i class="${iconClass} text-amber-400 mr-1"></i> ${label}</span>
+                        <span class="${getBadgeStyle(metricObj.status)} text-[10px] whitespace-nowrap">${metricObj.text}</span>
+                    </div>
+                    ${showBar ? `
+                    <div class="flex items-center gap-2">
+                        <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden border border-slate-800">
+                            <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${metricObj.pct}%"></div>
+                        </div>
+                        <span class="text-[9px] font-black text-slate-300 w-7 text-right">${metricObj.pct}%</span>
+                    </div>` : ''}
+                </div>
+            `;
+        }
+
+        window.renderFuelReportTable = function() {
+            const tbody = document.getElementById('fuel-report-tbody');
+            if (!tbody) return;
+
+            tbody.innerHTML = fleetData.map(v => {
+                const fData = fuelReportData[v.id] || { startMeter: v.currentMeter - 1000, endMeter: v.currentMeter, prevFuel: 10, fuelDrawn: 50, inTank: 20 };
+                
+                const totalMileage = Math.max(0, Number(fData.endMeter) - Number(fData.startMeter));
+                const totalFuel = Number(fData.prevFuel) + Number(fData.fuelDrawn);
+                const consumed = Math.max(0, totalFuel - Number(fData.inTank));
+                const avg = consumed > 0 ? (totalMileage / consumed).toFixed(2) : "0.00";
+
+                return `
+                    <tr class="hover:bg-slate-900/50 transition">
+                        <td class="p-3 font-black text-white">${v.id}<br><span class="text-[9px] text-amber-300 font-medium">${v.callSign || ''}</span></td>
+                        <td class="p-2"><input type="number" id="f-start-${v.id}" value="${fData.startMeter}" onchange="updateFuelReportRow('${v.id}')" class="w-20 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-white font-bold text-xs"></td>
+                        <td class="p-2"><input type="number" id="f-end-${v.id}" value="${fData.endMeter}" onchange="updateFuelReportRow('${v.id}')" class="w-20 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-white font-bold text-xs"></td>
+                        <td class="p-3 font-black text-amber-400" id="f-mileage-${v.id}">${totalMileage.toLocaleString()}</td>
+                        <td class="p-2"><input type="number" id="f-prev-${v.id}" value="${fData.prevFuel}" onchange="updateFuelReportRow('${v.id}')" class="w-16 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-white font-bold text-xs"></td>
+                        <td class="p-2"><input type="number" id="f-drawn-${v.id}" value="${fData.fuelDrawn}" onchange="updateFuelReportRow('${v.id}')" class="w-16 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-white font-bold text-xs"></td>
+                        <td class="p-3 font-bold text-slate-200" id="f-total-${v.id}">${totalFuel}</td>
+                        <td class="p-2"><input type="number" id="f-tank-${v.id}" value="${fData.inTank}" onchange="updateFuelReportRow('${v.id}')" class="w-16 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-white font-bold text-xs"></td>
+                        <td class="p-3 font-bold text-yellow-300" id="f-consumed-${v.id}">${consumed}</td>
+                        <td class="p-3 font-black text-right text-amber-300" id="f-avg-${v.id}">${avg} KM/L</td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.updateFuelReportRow = function(id) {
+            const start = parseFloat(document.getElementById(`f-start-${id}`).value) || 0;
+            const end = parseFloat(document.getElementById(`f-end-${id}`).value) || 0;
+            const prev = parseFloat(document.getElementById(`f-prev-${id}`).value) || 0;
+            const drawn = parseFloat(document.getElementById(`f-drawn-${id}`).value) || 0;
+            const tank = parseFloat(document.getElementById(`f-tank-${id}`).value) || 0;
+
+            const mileage = Math.max(0, end - start);
+            const totalFuel = prev + drawn;
+            const consumed = Math.max(0, totalFuel - tank);
+            const avg = consumed > 0 ? (mileage / consumed).toFixed(2) : "0.00";
+
+            document.getElementById(`f-mileage-${id}`).innerText = mileage.toLocaleString();
+            document.getElementById(`f-total-${id}`).innerText = totalFuel;
+            document.getElementById(`f-consumed-${id}`).innerText = consumed;
+            document.getElementById(`f-avg-${id}`).innerText = `${avg} KM/L`;
+
+            fuelReportData[id] = { startMeter: start, endMeter: end, prevFuel: prev, fuelDrawn: drawn, inTank: tank };
+        };
+
+        window.saveAllFuelReports = function() {
+            fleetData.forEach(v => {
+                const startEl = document.getElementById(`f-start-${v.id}`);
+                if (startEl) {
+                    fuelReportData[v.id] = {
+                        startMeter: parseFloat(startEl.value) || 0,
+                        endMeter: parseFloat(document.getElementById(`f-end-${v.id}`).value) || 0,
+                        prevFuel: parseFloat(document.getElementById(`f-prev-${v.id}`).value) || 0,
+                        fuelDrawn: parseFloat(document.getElementById(`f-drawn-${v.id}`).value) || 0,
+                        inTank: parseFloat(document.getElementById(`f-tank-${v.id}`).value) || 0
+                    };
+                }
+            });
+            localStorage.setItem(FUEL_REPORT_KEY, JSON.stringify(fuelReportData));
+            showToast("Fuel consumption report saved successfully!");
+        };
+
+        window.renderVehicles = function() {
+            const container = document.getElementById('fleet-container');
+            const searchVal = document.getElementById('search-input').value.toLowerCase();
+            container.innerHTML = '';
+
+            let totalCount = fleetData.length, greenCount = 0, yellowCount = 0, redCount = 0;
+            let allAlerts = [], oilSummaryCards = [];
+            let oilOverdueCount = 0, oilWarningCount = 0, oilNormalCount = 0;
+
+            fleetData.forEach(v => {
+                const isDiesel = isDieselVehicleUnit(v);
+                const oil = getComponentStatus(v.currentMeter, v.oilLast, getOilSop(v));
+                const air = v.isMoto ? {status:'ok'} : getComponentStatus(v.currentMeter, v.airLast !== undefined ? v.airLast : v.currentMeter, getAirSop(v));
+                const fuel = (isDiesel || v.isGenerator) ? getComponentStatus(v.currentMeter, v.fuelLast !== undefined ? v.fuelLast : v.currentMeter, getFuelSop(v)) : {status:'ok'};
+                const gear = (v.isGenerator || v.isMoto) ? {status:'ok'} : getComponentStatus(v.currentMeter, v.gearLast, sops.gearOil);
+                const tyre = (!v.isGenerator && v.tyreLast !== undefined) ? getComponentStatus(v.currentMeter, v.tyreLast, sops.tyre) : {status:'ok'};
+                const pad = (!v.isGenerator && v.padLast !== undefined) ? getComponentStatus(v.currentMeter, v.padLast, sops.discPad) : {status:'ok'};
+                const plug = (!isDiesel && !v.isGenerator && !v.isMoto) ? getComponentStatus(v.currentMeter, v.plugLast, sops.sparkPlug) : {status:'ok'};
+                const bat = v.isGenerator ? {status:'ok'} : getBatteryStatus(v);
+
+                if (oil.status === 'red') oilOverdueCount++;
+                else if (oil.status === 'yellow') oilWarningCount++;
+                else oilNormalCount++;
+
+                oilSummaryCards.push({ id: v.id, callSign: v.callSign, oilStatus: oil, unit: getMeterUnit(v) });
+
+                const statuses = [oil.status, air.status, fuel.status, gear.status, tyre.status, pad.status, plug.status, bat.status];
+                
+                if (oil.status === 'red') allAlerts.push({id: v.id, item: 'Engine Oil', text: oil.text});
+                if (air.status === 'red') allAlerts.push({id: v.id, item: 'Air Filter', text: air.text});
+                if (fuel.status === 'red') allAlerts.push({id: v.id, item: 'Fuel Filter', text: fuel.text});
+                if (gear.status === 'red') allAlerts.push({id: v.id, item: 'Gear Oil', text: gear.text});
+                if (tyre.status === 'red') allAlerts.push({id: v.id, item: 'Tyres', text: tyre.text});
+                if (pad.status === 'red') allAlerts.push({id: v.id, item: 'Disc Pads', text: pad.text});
+                if (plug.status === 'red') allAlerts.push({id: v.id, item: 'Spark Plugs', text: plug.text});
+                if (bat.status === 'red') allAlerts.push({id: v.id, item: 'Battery', text: bat.text});
+
+                if (statuses.includes('red')) {
+                    redCount++;
+                } else if (statuses.includes('yellow')) {
+                    yellowCount++;
+                } else {
+                    greenCount++;
+                }
+            });
+
+            document.getElementById('oil-summary-counts').innerHTML = `
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-950 text-emerald-400 border border-slate-800">Green: ${oilNormalCount}</span>
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-950 text-yellow-400 border border-slate-800">Yellow: ${oilWarningCount}</span>
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-950 text-rose-400 border border-slate-800">Red: ${oilOverdueCount}</span>
+            `;
+
+            const odoListContainer = document.getElementById('odo-quick-list');
+            if (odoListContainer) {
+                odoListContainer.innerHTML = fleetData.map(v => `
+                    <div class="bg-slate-950 border border-slate-800 p-2 rounded-xl flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <span class="font-black text-white block truncate">${v.id}</span>
+                            <span class="text-[9px] text-amber-300/80 block truncate">${v.callSign || 'Unit'}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <input type="number" id="quick-odo-${v.id}" value="${v.currentMeter}" onchange="updateDirectMeter('${v.id}', this.value)"
+                                class="w-24 bg-slate-900 border border-slate-800 text-white text-xs font-black px-2 py-1 rounded-lg text-right focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                            <span class="text-[9px] font-bold text-slate-400 w-6">${getMeterUnit(v)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const oilListContainer = document.getElementById('oil-due-quick-list');
+            oilListContainer.innerHTML = oilSummaryCards.map(item => {
+                let borderCol = 'border-slate-800 bg-slate-950';
+                if (item.oilStatus.status === 'red') borderCol = 'border-rose-500/50 bg-rose-950/20';
+                else if (item.oilStatus.status === 'yellow') borderCol = 'border-yellow-500/50 bg-yellow-950/20';
+                return `
+                    <div class="border ${borderCol} p-2.5 rounded-xl flex items-center justify-between text-xs">
+                        <div>
+                            <span class="font-black text-white">${item.id}</span>
+                            <p class="text-[9px] text-amber-300 font-semibold truncate max-w-[110px]">${item.callSign || 'Patrol'}</p>
+                        </div>
+                        <div class="text-right"><span class="${getBadgeStyle(item.oilStatus.status)} text-[10px]">${item.oilStatus.text}</span></div>
+                    </div>
+                `;
+            }).join('');
+
+            const alertsBox = document.getElementById('alerts-widget-box');
+            const alertsContent = document.getElementById('alerts-collapse-content');
+            document.getElementById('alerts-count-label').innerText = `${allAlerts.length} overdue units`;
+            
+            if (allAlerts.length > 0) {
+                alertsBox.classList.remove('border-amber-500/30');
+                alertsBox.classList.add('border-rose-500/60', 'bg-rose-950/20');
+                alertsContent.innerHTML = allAlerts.map(a => `
+                    <div class="bg-rose-950/60 border border-rose-900/60 p-2.5 rounded-xl flex items-center justify-between text-xs">
+                        <div><strong class="text-white font-black">${a.id}</strong><span class="text-rose-300 ml-1 font-medium">${a.item}</span></div>
+                        <span class="text-rose-400 font-bold bg-rose-900/50 px-1.5 py-0.5 rounded text-[9px]">${a.text}</span>
+                    </div>
+                `).join('');
+            } else {
+                alertsBox.classList.remove('border-rose-500/60', 'bg-rose-950/20');
+                alertsBox.classList.add('border-amber-500/30');
+                alertsContent.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">No priority alerts at this time. All systems normal.</div>`;
+            }
+
+            document.getElementById('stat-total').innerText = totalCount;
+            document.getElementById('stat-ok').innerText = greenCount;
+            document.getElementById('stat-warning').innerText = yellowCount;
+            document.getElementById('stat-overdue').innerText = redCount;
+
+            const filtered = fleetData.filter(v => {
+                const matchSearch = v.id.toLowerCase().includes(searchVal) || (v.callSign && v.callSign.toLowerCase().includes(searchVal));
+                const isDiesel = isDieselVehicleUnit(v);
+                if (!matchSearch) return false;
+                if (activeFilter === 'diesel') return isDiesel && !v.isGenerator;
+                if (activeFilter === 'petrol') return !isDiesel && !v.isGenerator && !v.isMoto;
+                if (activeFilter === 'overdue') {
+                    const oil = getComponentStatus(v.currentMeter, v.oilLast, getOilSop(v));
+                    return oil.status === 'red';
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 p-8 rounded-3xl text-center text-slate-500 text-xs">No vehicles found matching your filters.</div>`;
+                return;
+            }
+
+            filtered.forEach(v => {
+                const isDiesel = isDieselVehicleUnit(v);
+                const unit = getMeterUnit(v);
+                const oil = getComponentStatus(v.currentMeter, v.oilLast, getOilSop(v));
+                const air = v.isMoto ? null : getComponentStatus(v.currentMeter, v.airLast !== undefined ? v.airLast : v.currentMeter, getAirSop(v));
+                const fuel = (isDiesel || v.isGenerator) ? getComponentStatus(v.currentMeter, v.fuelLast !== undefined ? v.fuelLast : v.currentMeter, getFuelSop(v)) : null;
+                const gear = (v.isGenerator || v.isMoto) ? null : getComponentStatus(v.currentMeter, v.gearLast, sops.gearOil);
+                const tyre = (!v.isGenerator && v.tyreLast !== undefined) ? getComponentStatus(v.currentMeter, v.tyreLast, sops.tyre) : null;
+                const pad = (!v.isGenerator && v.padLast !== undefined) ? getComponentStatus(v.currentMeter, v.padLast, sops.discPad) : null;
+                const plug = (!isDiesel && !v.isGenerator && !v.isMoto) ? getComponentStatus(v.currentMeter, v.plugLast, sops.sparkPlug) : null;
+                const bat = v.isGenerator ? null : getBatteryStatus(v);
+
+                const cardStatuses = [oil.status, air?.status, fuel?.status, gear?.status, tyre?.status, pad?.status, plug?.status, bat?.status];
+                let cardBorder = 'border-slate-800 bg-slate-900/90';
+                let statusBadge = '<span class="px-2.5 py-1 rounded-full bg-slate-950 text-emerald-400 border border-emerald-500/40 text-[10px] font-bold">NORMAL (GREEN)</span>';
+
+                if (cardStatuses.includes('red')) {
+                    cardBorder = 'border-rose-500/50 bg-slate-900 shadow-xl shadow-rose-950/30';
+                    statusBadge = '<span class="px-2.5 py-1 rounded-full bg-rose-950 text-rose-400 border border-rose-900 text-[10px] font-bold animate-pulse">OVERDUE (RED)</span>';
+                } else if (cardStatuses.includes('yellow')) {
+                    cardBorder = 'border-yellow-500/50 bg-slate-900 shadow-xl shadow-yellow-950/30';
+                    statusBadge = '<span class="px-2.5 py-1 rounded-full bg-yellow-950 text-yellow-400 border border-yellow-900 text-[10px] font-bold">DUE SOON (YELLOW)</span>';
+                }
+
+                let subFeaturesHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-3 border-t border-slate-800">${renderMetricTile('fa-solid fa-oil-can', 'Engine Oil', oil)}`;
+                if (air) subFeaturesHtml += renderMetricTile('fa-solid fa-wind', v.isGenerator ? 'Air Filter' : 'Air & AC Filter', air);
+                if (fuel) subFeaturesHtml += renderMetricTile('fa-solid fa-gas-pump', 'Fuel Filter', fuel);
+                if (gear) subFeaturesHtml += renderMetricTile('fa-solid fa-gears', 'Gear Oil', gear);
+                if (tyre) subFeaturesHtml += renderMetricTile('fa-solid fa-tire', 'Tyres', tyre);
+                if (pad) subFeaturesHtml += renderMetricTile('fa-solid fa-circle-notch', 'Disc Pads', pad);
+                if (plug) subFeaturesHtml += renderMetricTile('fa-solid fa-bolt', 'Spark Plugs', plug);
+                if (bat) subFeaturesHtml += renderMetricTile('fa-solid fa-car-battery', 'Battery', bat);
+                subFeaturesHtml += `</div>`;
+
+                container.innerHTML += `
+                    <div class="border ${cardBorder} rounded-3xl p-5 shadow-xl space-y-4 transition hover:border-amber-500/50 backdrop-blur-md">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-black text-white">${v.id}</h3>
+                                    ${statusBadge}
+                                </div>
+                                <div class="mt-1.5">
+                                    <input type="text" value="${v.callSign || ''}" onchange="updateCallSign('${v.id}', this.value)"
+                                           class="text-xs font-semibold text-amber-300 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                                           placeholder="Enter Call Sign...">
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Current ${unit}</span>
+                                <input type="number" value="${v.currentMeter}" onchange="updateDirectMeter('${v.id}', this.value)"
+                                       class="w-32 bg-slate-950 border border-slate-800 text-white text-base font-black px-2.5 py-1 rounded-xl text-right focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                            </div>
+                        </div>
+                        ${subFeaturesHtml}
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                            <button onclick="deleteVehicle('${v.id}')" class="text-xs font-semibold text-rose-400 hover:text-rose-300 px-2 py-1 transition flex items-center gap-1">
+                                <i class="fa-solid fa-trash-can"></i> Delete
+                            </button>
+                            <button onclick="openDetailModal('${v.id}')" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition shadow-sm border border-slate-700">
+                                <i class="fa-solid fa-wrench text-amber-400"></i>
+                                <span>Full Details & Edit</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            renderFuelReportTable();
+            renderContacts();
+        };
+
+        window.updateCallSign = function(id, val) {
+            const v = fleetData.find(x => x.id === id);
+            if (v) { v.callSign = val; saveFleet(); renderVehicles(); showToast(`Call sign updated for ${id}`); }
+        };
+
+        window.updateDirectMeter = function(id, valStr) {
+            const v = fleetData.find(x => x.id === id);
+            if (!v) return;
+            const val = parseInt(valStr);
+            if (isNaN(val)) { showToast("Please enter a valid meter number", true); return; }
+            v.currentMeter = val;
+            saveFleet();
+            renderVehicles();
+            showToast(`Current meter updated for ${id}`);
+        };
+
+        window.deleteVehicle = function(id) {
+            pendingDeleteId = id;
+            document.getElementById('delete-modal-text').innerText = `Are you sure you want to remove ${id} from fleet records?`;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        };
+
+        window.closeDeleteModal = function() {
+            document.getElementById('delete-modal').classList.add('hidden');
+            pendingDeleteId = null;
+        };
+
+        window.confirmDeleteVehicle = function() {
+            if (!pendingDeleteId) return;
+            fleetData = fleetData.filter(x => x.id !== pendingDeleteId);
+            saveFleet();
+            renderVehicles();
+            showToast(`Vehicle ${pendingDeleteId} removed.`);
+            closeDeleteModal();
+        };
+
+        window.openDetailModal = function(id) {
+            const v = fleetData.find(x => x.id === id);
+            if (!v) return;
+            currentEditingId = id;
+            const isDiesel = isDieselVehicleUnit(v);
+
+            document.getElementById('modal-vehicle-title').innerText = `Manage: ${v.id} (${v.callSign || 'No Call Sign'})`;
+            let html = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">`;
+
+            if (!v.isGenerator && !v.isMoto) {
+                html += `
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Fuel / Engine Type</label>
+                        <select id="edit-is-diesel" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-bold">
+                            <option value="diesel" ${isDiesel ? 'selected' : ''}>Diesel Vehicle</option>
+                            <option value="petrol" ${!isDiesel ? 'selected' : ''}>Petrol Vehicle</option>
+                        </select>
+                    </div>`;
+            }
+
+            html += `
+                <div><label class="block font-bold text-slate-300 mb-1">Current Odometer (${getMeterUnit(v)})</label><input type="number" id="edit-current" value="${v.currentMeter}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-bold"></div>
+                <div><label class="block font-bold text-slate-300 mb-1">Last Engine Oil Change</label><input type="number" id="edit-oil" value="${v.oilLast}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"></div>
+            `;
+
+            if (!v.isMoto) html += `<div><label class="block font-bold text-slate-300 mb-1">Last Air Filter Change</label><input type="number" id="edit-air" value="${v.airLast !== undefined ? v.airLast : v.currentMeter}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"></div>`;
+            if (isDiesel || v.isGenerator) html += `<div><label class="block font-bold text-slate-300 mb-1">Last Fuel Filter Change</label><input type="number" id="edit-fuel" value="${v.fuelLast !== undefined ? v.fuelLast : v.currentMeter}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"></div>`;
+            if (!v.isGenerator && !v.isMoto) html += `<div><label class="block font-bold text-slate-300 mb-1">Last Gear Oil Change</label><input type="number" id="edit-gear" value="${v.gearLast || 0}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"></div>`;
+            if (!v.isGenerator && v.tyreLast !== undefined) html += `<div><label class="block font-bold text-slate-300 mb-1">Last Tyres Replacement</label><input type="number" id="edit-tyre" value="${v.tyreLast || 0}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"></div>`;
+            if (!v.isGenerator && v.padLast !== undefined) html += `<div><label class="block font-bold text-slate-300 mb-1">Last Disc Pads Replacement</label><input type="number" id="edit-pad" value="${v.padLast || 0}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"></div>`;
+            if (!v.isGenerator && !v.isMoto) html += `<div><label class="block font-bold text-slate-300 mb-1">Last Spark Plugs Replacement</label><input type="number" id="edit-plug" value="${v.plugLast || 0}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"></div>`;
+            if (!v.isGenerator) html += `<div><label class="block font-bold text-slate-300 mb-1">Battery Installation Date</label><input type="date" id="edit-battery" value="${v.batteryDate && v.batteryDate !== 'N/A' ? v.batteryDate : ''}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"></div>`;
+
+            html += `</div>
+                <div class="pt-4 border-t border-slate-800 flex justify-end gap-2">
+                    <button onclick="closeDetailModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold">Cancel</button>
+                    <button onclick="saveDetailModal()" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold rounded-xl shadow-lg">Save Changes</button>
+                </div>`;
+
+            document.getElementById('modal-body-content').innerHTML = html;
+            document.getElementById('detail-modal').classList.remove('hidden');
+        };
+
+        window.closeDetailModal = function() { document.getElementById('detail-modal').classList.add('hidden'); currentEditingId = null; };
+
+        window.saveDetailModal = function() {
+            const v = fleetData.find(x => x.id === currentEditingId);
+            if (!v) return;
+            const fuelTypeEl = document.getElementById('edit-is-diesel');
+            if (fuelTypeEl) v.isDiesel = (fuelTypeEl.value === 'diesel');
+            v.currentMeter = parseInt(document.getElementById('edit-current').value) || v.currentMeter;
+            v.oilLast = parseInt(document.getElementById('edit-oil').value) || v.oilLast;
+            if (document.getElementById('edit-air')) v.airLast = parseInt(document.getElementById('edit-air').value) || 0;
+            if (document.getElementById('edit-fuel')) v.fuelLast = parseInt(document.getElementById('edit-fuel').value) || 0;
+            if (document.getElementById('edit-gear')) v.gearLast = parseInt(document.getElementById('edit-gear').value) || 0;
+            if (document.getElementById('edit-tyre')) v.tyreLast = parseInt(document.getElementById('edit-tyre').value) || 0;
+            if (document.getElementById('edit-pad')) v.padLast = parseInt(document.getElementById('edit-pad').value) || 0;
+            if (document.getElementById('edit-plug')) v.plugLast = parseInt(document.getElementById('edit-plug').value) || 0;
+            if (document.getElementById('edit-battery')) v.batteryDate = document.getElementById('edit-battery').value || 'N/A';
+
+            saveFleet();
+            closeDetailModal();
+            renderVehicles();
+            showToast(`Maintenance updated for ${v.id}`);
+        };
+
+        window.openExportModal = function() {
+            if (!isMasterAdmin()) {
+                showToast("Access Restricted: Master Admin Login Required", true);
+                return;
+            }
+            document.getElementById('export-modal').classList.remove('hidden');
+        };
+        window.closeExportModal = function() { document.getElementById('export-modal').classList.add('hidden'); };
+        window.openAddVehicleModal = function() { document.getElementById('add-modal').classList.remove('hidden'); };
+        window.closeAddVehicleModal = function() { document.getElementById('add-modal').classList.add('hidden'); };
+
+        window.handleAddNewVehicle = function(e) {
+            e.preventDefault();
+            const id = document.getElementById('add-veh-id').value.trim().toUpperCase();
+            const callSign = document.getElementById('add-veh-callsign').value.trim();
+            const type = document.getElementById('add-veh-type').value;
+            const meter = parseInt(document.getElementById('add-veh-meter').value);
+
+            if (fleetData.some(x => x.id === id)) { showToast(`Vehicle ID ${id} already exists!`, true); return; }
+
+            fleetData.push({
+                id, callSign: callSign || 'Patrol Unit', isDiesel: type === 'diesel', isMoto: type === 'motorcycle', isGenerator: type === 'generator',
+                currentMeter: meter, oilLast: meter, gearLast: type === 'generator' ? 0 : meter, airLast: meter,
+                fuelLast: (type === 'diesel' || type === 'generator') ? meter : 0, tyreLast: type === 'generator' ? undefined : meter,
+                padLast: type === 'generator' ? undefined : meter, plugLast: type === 'petrol' ? meter : 0,
+                batteryDate: type === 'generator' ? 'N/A' : new Date().toISOString().split('T')[0]
+            });
+
+            saveFleet();
+            closeAddVehicleModal();
+            renderVehicles();
+            showToast(`Added vehicle ${id} successfully!`);
+        };
+
+        window.exportJSON = function() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(fleetData, null, 2));
+            const dl = document.createElement('a');
+            dl.setAttribute("href", dataStr);
+            dl.setAttribute("download", "nhmp_fleet_backup.json");
+            document.body.appendChild(dl);
+            dl.click();
+            dl.remove();
+        };
+
+        window.importJSON = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    fleetData = JSON.parse(e.target.result);
+                    saveFleet();
+                    renderVehicles();
+                    closeExportModal();
+                    showToast('Fleet data restored successfully!');
+                } catch(err) { showToast('Invalid JSON backup file', true); }
+            };
+            reader.readAsText(file);
+        };
+
+        window.exportCSV = function() {
+            let csv = "Vehicle ID,Call Sign,Current Meter,Last Oil Change,Battery Date\n";
+            fleetData.forEach(v => { csv += `"${v.id}","${v.callSign || ''}",${v.currentMeter},${v.oilLast},"${v.batteryDate || ''}"\n`; });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const dl = document.createElement('a');
+            dl.setAttribute("href", url);
+            dl.setAttribute("download", "nhmp_fleet_report.csv");
+            document.body.appendChild(dl);
+            dl.click();
+            dl.remove();
+        };
+
+        // AI Fleet Assistant Logic using Gemini API
+        window.handleAiChatKeypress = function(e) {
+            if (e.key === 'Enter') {
+                sendAiChatMessage();
+            }
+        };
+
+        window.sendAiChatMessage = async function() {
+            const inputEl = document.getElementById('ai-chat-input');
+            const msgBox = document.getElementById('ai-chat-messages');
+            const queryText = inputEl.value.trim();
+            if (!queryText) return;
+
+            msgBox.innerHTML += `
+                <div class="bg-slate-800 border border-slate-700 p-3 rounded-2xl text-slate-100 max-w-[85%] ml-auto">
+                    <strong class="text-amber-400 block mb-1">You:</strong>
+                    ${escapeHtml(queryText)}
+                </div>
+            `;
+            inputEl.value = '';
+            msgBox.scrollTop = msgBox.scrollHeight;
+
+            const loadingId = 'ai-loading-' + Date.now();
+            msgBox.innerHTML += `
+                <div id="${loadingId}" class="bg-slate-900 border border-slate-800 p-3 rounded-2xl text-slate-300 max-w-[85%] animate-pulse">
+                    <i class="fa-solid fa-spinner fa-spin mr-2"></i> Thinking...
+                </div>
+            `;
+            msgBox.scrollTop = msgBox.scrollHeight;
+
+            const fleetContext = JSON.stringify({
+                beatTitle: beatHeaderInfo.beatTitle,
+                officer: beatHeaderInfo.officerName,
+                sops: sops,
+                fleet: fleetData,
+                fuelReport: fuelReportData,
+                contacts: contactsData,
+                repairLogs: repairLogsData
+            });
+
+            const systemPrompt = `You are an expert AI assistant for National Highways & Motorway Police (NHMP) Motor Transport Fleet Management System managed by Malik Husnain Nazir (A-2511). Answer questions accurately in English. Context: ${fleetContext}`;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: queryText }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+
+                let response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                let data = await response.json();
+
+                document.getElementById(loadingId)?.remove();
+
+                const candidate = data?.candidates?.[0];
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const aiReply = candidate.content.parts[0].text;
+                    msgBox.innerHTML += `
+                        <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl text-slate-200 max-w-[85%] space-y-1">
+                            <strong class="text-amber-400 block"><i class="fa-solid fa-robot mr-1"></i> AI Assistant:</strong>
+                            <div class="leading-relaxed whitespace-pre-wrap">${escapeHtml(aiReply)}</div>
+                        </div>
+                    `;
+                } else {
+                    throw new Error("Invalid response format");
+                }
+            } catch (err) {
+                document.getElementById(loadingId)?.remove();
+                msgBox.innerHTML += `
+                    <div class="bg-rose-950/80 border border-rose-800 p-3 rounded-2xl text-rose-200 max-w-[85%]">
+                        <strong class="block mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Error:</strong>
+                        Sorry, an error occurred while fetching the response. Please try again.
+                    </div>
+                `;
+            }
+            msgBox.scrollTop = msgBox.scrollHeight;
+        };
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = msg;
+            if (isError) {
+                toast.className = "fixed top-5 right-5 z-[100] transform translate-y-0 transition-transform duration-300 bg-rose-950 border border-rose-600 text-rose-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3";
+                toastIcon.className = "fa-solid fa-circle-exclamation text-rose-400";
+            } else {
+                toast.className = "fixed top-5 right-5 z-[100] transform translate-y-0 transition-transform duration-300 bg-slate-900 border border-amber-500/80 text-amber-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3";
+                toastIcon.className = "fa-solid fa-circle-check text-amber-400";
+            }
+
+            setTimeout(() => {
+                toast.className = "fixed top-5 right-5 z-[100] transform translate-y-[-200%] transition-transform duration-300 bg-slate-900 border border-amber-500/80 text-amber-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3";
+            }, 3500);
+        }
+
+        function initApp() {
+            loadSopInputs();
+            applyBeatHeaderInfo();
+            renderVehicles();
+            renderContacts();
+            renderRepairLogs();
+            applyMasterAdminSecurityUI();
+        }
+
+        // Run verification on page load
+        checkDeviceAuthorization();
+
+        // Listen for storage changes across windows/devices/tabs in real-time
+        window.addEventListener('storage', function(e) {
+            if (e.key === SOP_STORAGE_KEY || e.key === "nhmp_sync_trigger_v25") {
+                sops = JSON.parse(localStorage.getItem(SOP_STORAGE_KEY)) || DEFAULT_SOPS;
+                loadSopInputs();
+                renderVehicles();
+            }
+            if (e.key === CONTACTS_STORAGE_KEY || e.key === "nhmp_sync_trigger_v25") {
+                contactsData = JSON.parse(localStorage.getItem(CONTACTS_STORAGE_KEY)) || DEFAULT_CONTACTS;
+                renderContacts();
+            }
+            if (e.key === STORAGE_KEY || e.key === "nhmp_sync_trigger_v25") {
+                fleetData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_FLEET;
+                renderVehicles();
+            }
+            if (e.key === REPAIR_STORAGE_KEY || e.key === "nhmp_sync_trigger_v25") {
+                repairLogsData = JSON.parse(localStorage.getItem(REPAIR_STORAGE_KEY)) || [];
+                renderRepairLogs();
+            }
+            if (e.key === STAFF_ACCOUNTS_KEY || e.key === "nhmp_sync_trigger_v25") {
+                staffAccounts = JSON.parse(localStorage.getItem(STAFF_ACCOUNTS_KEY)) || [];
+            }
+        });
+    </script>
+</body>
+</html>
